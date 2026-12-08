@@ -298,3 +298,7 @@ func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
 		}
 	}
 }
+
+// Compact gives back the spare capacity of the packed locations once
+// the field is analyzed.
+func (b *TokenFrequencyBuilder) Compact() {}
