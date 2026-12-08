@@ -16,6 +16,7 @@ package analysis
 
 import (
 	"encoding/binary"
+	"slices"
 	"unsafe"
 
 	index "github.com/blevesearch/bleve_index_api"
@@ -45,7 +46,14 @@ type TokenFrequencyBuilder struct {
 	// packed: the term locations are kept packed (PackedLocs) instead
 	// of as TokenLocations, which the TokenFreqs then do not have
 	packed map[string]*packedTerm
+
+	// inputLen: the bytes of the field, if known (SetInputLen)
+	inputLen int
 }
+
+// SetInputLen tells the builder the field's length in bytes, so that
+// packed locations can grow in proportion to it (see PackedLocs.add).
+func (b *TokenFrequencyBuilder) SetInputLen(n int) { b.inputLen = n }
 
 // packedTerm is a term's frequency (whose Locations stay nil) and its
 // packed locations.
@@ -66,13 +74,28 @@ type PackedLocs struct {
 	pos, start int // the last location's
 }
 
-func (p *PackedLocs) add(pos, start, end int) {
+// add appends a location. Out of room, the bytes grow to what the term
+// will take at its rate so far if that holds over all inputLen bytes of
+// the field (but at most 4 times as much), once a chunk's worth has been
+// seen, rather than double again and again.
+func (p *PackedLocs) add(pos, start, end, inputLen int) {
+	if cap(p.Bytes)-len(p.Bytes) < 3*binary.MaxVarintLen32 && inputLen > 0 && end > projectAfter {
+		want := int(int64(len(p.Bytes)) * int64(inputLen) / int64(end) * 9 / 8)
+		want = min(want, 4*cap(p.Bytes))
+		if want > 2*cap(p.Bytes) {
+			p.Bytes = slices.Grow(p.Bytes, want-len(p.Bytes))
+		}
+	}
 	p.Bytes = binary.AppendVarint(p.Bytes, int64(pos-p.pos))
 	p.Bytes = binary.AppendVarint(p.Bytes, int64(start-p.start))
 	p.Bytes = binary.AppendUvarint(p.Bytes, uint64(end-start))
 	p.pos, p.start = pos, start
 	p.N++
 }
+
+// projectAfter: how far into a field a term's rate is taken to hold for
+// the rest of it (PackedLocs.add).
+const projectAfter = 1 << 20
 
 // VisitPackedLocs calls fn with each of the n locations packed in b.
 func VisitPackedLocs(b []byte, n int, fn func(pos, start, end int)) {
@@ -152,7 +175,7 @@ func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
 				b.packed[k] = pt
 				rv[k] = &pt.tf
 			}
-			pt.locs.add(token.Position, token.Start, token.End)
+			pt.locs.add(token.Position, token.Start, token.End, b.inputLen)
 			if !options.SkipFreqNorm() {
 				pt.tf.SetFrequency(pt.tf.Frequency() + 1)
 			}

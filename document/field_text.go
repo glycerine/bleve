@@ -137,6 +137,7 @@ func (t *TextField) Analyze() {
 				newBuilder = analysis.NewPackedTokenFrequencyBuilder
 			}
 			fb := newBuilder(t.arrayPositions, t.options, len(bytesToAnalyze)/8)
+			fb.SetInputLen(len(bytesToAnalyze))
 			// a chunk at a time, copied if the value is to be kept
 			analysis.AnalyzeInChunks(da, bytesToAnalyze, AnalyzeChunkBytes, keep, fb.Add)
 			t.length = fb.Len()
