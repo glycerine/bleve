@@ -18,7 +18,7 @@ import (
 	"reflect"
 
 	"github.com/RoaringBitmap/roaring/v2"
-	"github.com/blevesearch/bleve/v2/size"
+	"github.com/glycerine/bleve/v2/size"
 	index "github.com/blevesearch/bleve_index_api"
 )
 

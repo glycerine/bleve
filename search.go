@@ -26,15 +26,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/blevesearch/bleve/v2/analysis"
-	"github.com/blevesearch/bleve/v2/analysis/datetime/optional"
-	"github.com/blevesearch/bleve/v2/document"
-	"github.com/blevesearch/bleve/v2/registry"
-	"github.com/blevesearch/bleve/v2/search"
-	"github.com/blevesearch/bleve/v2/search/collector"
-	"github.com/blevesearch/bleve/v2/search/query"
-	"github.com/blevesearch/bleve/v2/size"
-	"github.com/blevesearch/bleve/v2/util"
+	"github.com/glycerine/bleve/v2/analysis"
+	"github.com/glycerine/bleve/v2/analysis/datetime/optional"
+	"github.com/glycerine/bleve/v2/document"
+	"github.com/glycerine/bleve/v2/registry"
+	"github.com/glycerine/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search/collector"
+	"github.com/glycerine/bleve/v2/search/query"
+	"github.com/glycerine/bleve/v2/size"
+	"github.com/glycerine/bleve/v2/util"
 )
 
 var (

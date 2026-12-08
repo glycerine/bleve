@@ -37,8 +37,8 @@ package en
 import (
 	"strings"
 
-	"github.com/blevesearch/bleve/v2/analysis"
-	"github.com/blevesearch/bleve/v2/registry"
+	"github.com/glycerine/bleve/v2/analysis"
+	"github.com/glycerine/bleve/v2/registry"
 )
 
 const PluralStemmerName = "stemmer_en_plural"

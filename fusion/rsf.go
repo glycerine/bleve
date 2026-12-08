@@ -17,7 +17,7 @@ package fusion
 import (
 	"fmt"
 
-	"github.com/blevesearch/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search"
 )
 
 // formatRSFMessage builds the explanation string associated with a single

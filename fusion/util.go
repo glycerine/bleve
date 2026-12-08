@@ -18,7 +18,7 @@ package fusion
 import (
 	"sort"
 
-	"github.com/blevesearch/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search"
 )
 
 // sortDocMatchesByScore orders the provided collection in-place by the primary

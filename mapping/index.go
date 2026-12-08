@@ -19,13 +19,13 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/blevesearch/bleve/v2/analysis"
-	"github.com/blevesearch/bleve/v2/analysis/analyzer/standard"
-	"github.com/blevesearch/bleve/v2/analysis/datetime/optional"
-	"github.com/blevesearch/bleve/v2/document"
-	"github.com/blevesearch/bleve/v2/registry"
-	"github.com/blevesearch/bleve/v2/search"
-	"github.com/blevesearch/bleve/v2/util"
+	"github.com/glycerine/bleve/v2/analysis"
+	"github.com/glycerine/bleve/v2/analysis/analyzer/standard"
+	"github.com/glycerine/bleve/v2/analysis/datetime/optional"
+	"github.com/glycerine/bleve/v2/document"
+	"github.com/glycerine/bleve/v2/registry"
+	"github.com/glycerine/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/util"
 	index "github.com/blevesearch/bleve_index_api"
 )
 
@@ -112,10 +112,10 @@ func (im *IndexMappingImpl) AddCustomTokenFilter(name string, config map[string]
 // use their metadata to fill configuration entries:
 //
 //	import (
-//	    "github.com/blevesearch/bleve/v2/analysis/analyzer/custom"
-//	    "github.com/blevesearch/bleve/v2/analysis/char/html"
-//	    "github.com/blevesearch/bleve/v2/analysis/token/lowercase"
-//	    "github.com/blevesearch/bleve/v2/analysis/tokenizer/unicode"
+//	    "github.com/glycerine/bleve/v2/analysis/analyzer/custom"
+//	    "github.com/glycerine/bleve/v2/analysis/char/html"
+//	    "github.com/glycerine/bleve/v2/analysis/token/lowercase"
+//	    "github.com/glycerine/bleve/v2/analysis/tokenizer/unicode"
 //	)
 //
 //	m := bleve.NewIndexMapping()

@@ -18,11 +18,11 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/blevesearch/bleve/v2/index/upsidedown"
+	"github.com/glycerine/bleve/v2/index/upsidedown"
 
-	"github.com/blevesearch/bleve/v2/document"
-	"github.com/blevesearch/bleve/v2/mapping"
-	"github.com/blevesearch/bleve/v2/size"
+	"github.com/glycerine/bleve/v2/document"
+	"github.com/glycerine/bleve/v2/mapping"
+	"github.com/glycerine/bleve/v2/size"
 	index "github.com/blevesearch/bleve_index_api"
 )
 

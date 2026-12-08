@@ -18,8 +18,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/blevesearch/bleve/v2/search"
-	"github.com/blevesearch/bleve/v2/search/query"
+	"github.com/glycerine/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search/query"
 )
 
 func createFTSIndex(path string) (Index, error) {

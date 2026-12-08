@@ -18,7 +18,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/blevesearch/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search"
 )
 
 // NestedFieldCache caches nested field prefixes and their corresponding nesting levels.

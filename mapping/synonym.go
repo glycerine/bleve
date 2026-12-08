@@ -17,8 +17,8 @@ package mapping
 import (
 	"fmt"
 
-	"github.com/blevesearch/bleve/v2/analysis"
-	"github.com/blevesearch/bleve/v2/registry"
+	"github.com/glycerine/bleve/v2/analysis"
+	"github.com/glycerine/bleve/v2/registry"
 )
 
 type SynonymSource struct {

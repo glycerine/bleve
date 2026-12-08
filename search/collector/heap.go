@@ -17,7 +17,7 @@ package collector
 import (
 	"sort"
 
-	"github.com/blevesearch/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search"
 )
 
 // collectStoreHeap is a min-heap of DocumentMatches where the root (heap[0])

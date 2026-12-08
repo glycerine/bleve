@@ -20,8 +20,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/blevesearch/bleve/v2/search"
-	"github.com/blevesearch/bleve/v2/search/query"
+	"github.com/glycerine/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search/query"
 )
 
 // disjunctionOfTerms builds a disjunction of n distinct term queries over the

@@ -22,9 +22,9 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/blevesearch/bleve/v2/document"
-	"github.com/blevesearch/bleve/v2/registry"
-	"github.com/blevesearch/bleve/v2/util"
+	"github.com/glycerine/bleve/v2/document"
+	"github.com/glycerine/bleve/v2/registry"
+	"github.com/glycerine/bleve/v2/util"
 )
 
 // A DocumentMapping describes how a type of document

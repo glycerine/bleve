@@ -15,7 +15,7 @@
 package bleve
 
 import (
-	"github.com/blevesearch/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search"
 )
 
 // A preSearchResultProcessor processes the data in

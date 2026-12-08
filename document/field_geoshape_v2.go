@@ -17,9 +17,9 @@ package document
 import (
 	"reflect"
 
-	"github.com/blevesearch/bleve/v2/geo"
-	"github.com/blevesearch/bleve/v2/geov2"
-	"github.com/blevesearch/bleve/v2/size"
+	"github.com/glycerine/bleve/v2/geo"
+	"github.com/glycerine/bleve/v2/geov2"
+	"github.com/glycerine/bleve/v2/size"
 	index "github.com/blevesearch/bleve_index_api"
 	"github.com/blevesearch/geo/geojson"
 )

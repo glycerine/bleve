@@ -22,7 +22,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/blevesearch/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search"
 	index "github.com/blevesearch/bleve_index_api"
 )
 

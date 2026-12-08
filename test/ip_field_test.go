@@ -18,8 +18,8 @@ import (
 	"net"
 	"testing"
 
-	"github.com/blevesearch/bleve/v2"
-	"github.com/blevesearch/bleve/v2/mapping"
+	"github.com/glycerine/bleve/v2"
+	"github.com/glycerine/bleve/v2/mapping"
 )
 
 type doc struct {

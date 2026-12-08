@@ -17,7 +17,7 @@ package registry
 import (
 	"fmt"
 
-	"github.com/blevesearch/bleve/v2/search/highlight"
+	"github.com/glycerine/bleve/v2/search/highlight"
 )
 
 func RegisterFragmenter(name string, constructor FragmenterConstructor) error {

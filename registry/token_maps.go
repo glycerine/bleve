@@ -17,7 +17,7 @@ package registry
 import (
 	"fmt"
 
-	"github.com/blevesearch/bleve/v2/analysis"
+	"github.com/glycerine/bleve/v2/analysis"
 )
 
 func RegisterTokenMap(name string, constructor TokenMapConstructor) error {

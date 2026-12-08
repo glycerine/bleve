@@ -18,7 +18,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/blevesearch/bleve/v2/analysis"
+	"github.com/glycerine/bleve/v2/analysis"
 )
 
 func TestTruncateTokenFilter(t *testing.T) {

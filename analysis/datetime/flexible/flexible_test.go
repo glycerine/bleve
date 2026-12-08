@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/blevesearch/bleve/v2/analysis"
+	"github.com/glycerine/bleve/v2/analysis"
 )
 
 func TestFlexibleDateTimeParser(t *testing.T) {

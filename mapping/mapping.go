@@ -18,9 +18,9 @@ import (
 	"io"
 	"log"
 
-	"github.com/blevesearch/bleve/v2/analysis"
-	"github.com/blevesearch/bleve/v2/document"
-	"github.com/blevesearch/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/analysis"
+	"github.com/glycerine/bleve/v2/document"
+	"github.com/glycerine/bleve/v2/search"
 )
 
 // A Classifier is an interface describing any object which knows how to

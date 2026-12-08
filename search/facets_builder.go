@@ -18,8 +18,8 @@ import (
 	"reflect"
 	"sort"
 
-	"github.com/blevesearch/bleve/v2/size"
-	"github.com/blevesearch/bleve/v2/util"
+	"github.com/glycerine/bleve/v2/size"
+	"github.com/glycerine/bleve/v2/util"
 	index "github.com/blevesearch/bleve_index_api"
 )
 

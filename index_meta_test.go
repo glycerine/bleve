@@ -18,7 +18,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/blevesearch/bleve/v2/util"
+	"github.com/glycerine/bleve/v2/util"
 )
 
 func TestIndexMeta(t *testing.T) {

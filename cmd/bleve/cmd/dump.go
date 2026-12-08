@@ -17,7 +17,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/blevesearch/bleve/v2/index/upsidedown"
+	"github.com/glycerine/bleve/v2/index/upsidedown"
 	"github.com/spf13/cobra"
 )
 

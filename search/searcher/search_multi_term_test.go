@@ -18,7 +18,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/blevesearch/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search"
 )
 
 // ctxWithTermSearcherLimit caps the number of leaf term searchers, giving us a

@@ -17,8 +17,8 @@ package in
 import (
 	"bytes"
 
-	"github.com/blevesearch/bleve/v2/analysis"
-	"github.com/blevesearch/bleve/v2/registry"
+	"github.com/glycerine/bleve/v2/analysis"
+	"github.com/glycerine/bleve/v2/registry"
 )
 
 const NormalizeName = "normalize_in"

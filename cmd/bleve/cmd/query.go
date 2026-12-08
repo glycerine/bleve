@@ -18,8 +18,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/blevesearch/bleve/v2"
-	"github.com/blevesearch/bleve/v2/search/query"
+	"github.com/glycerine/bleve/v2"
+	"github.com/glycerine/bleve/v2/search/query"
 	"github.com/spf13/cobra"
 )
 

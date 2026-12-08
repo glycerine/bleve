@@ -17,7 +17,7 @@ package collector
 import (
 	"testing"
 
-	"github.com/blevesearch/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search"
 )
 
 // scoreDesc is a collectorCompare for score-descending order.

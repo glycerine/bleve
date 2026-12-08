@@ -20,9 +20,9 @@ import (
 
 	index "github.com/blevesearch/bleve_index_api"
 
-	"github.com/blevesearch/bleve/v2/registry"
-	"github.com/blevesearch/bleve/v2/search"
-	"github.com/blevesearch/bleve/v2/search/highlight"
+	"github.com/glycerine/bleve/v2/registry"
+	"github.com/glycerine/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search/highlight"
 )
 
 const Name = "simple"

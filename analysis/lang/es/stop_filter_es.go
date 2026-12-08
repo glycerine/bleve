@@ -14,9 +14,9 @@
 package es
 
 import (
-	"github.com/blevesearch/bleve/v2/analysis"
-	"github.com/blevesearch/bleve/v2/analysis/token/stop"
-	"github.com/blevesearch/bleve/v2/registry"
+	"github.com/glycerine/bleve/v2/analysis"
+	"github.com/glycerine/bleve/v2/analysis/token/stop"
+	"github.com/glycerine/bleve/v2/registry"
 )
 
 func StopTokenFilterConstructor(config map[string]interface{},

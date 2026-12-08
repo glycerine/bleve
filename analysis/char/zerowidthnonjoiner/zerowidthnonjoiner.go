@@ -17,9 +17,9 @@ package zerowidthnonjoiner
 import (
 	"regexp"
 
-	"github.com/blevesearch/bleve/v2/analysis"
-	regexpCharFilter "github.com/blevesearch/bleve/v2/analysis/char/regexp"
-	"github.com/blevesearch/bleve/v2/registry"
+	"github.com/glycerine/bleve/v2/analysis"
+	regexpCharFilter "github.com/glycerine/bleve/v2/analysis/char/regexp"
+	"github.com/glycerine/bleve/v2/registry"
 )
 
 const Name = "zero_width_spaces"

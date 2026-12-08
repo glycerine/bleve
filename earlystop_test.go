@@ -19,8 +19,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/blevesearch/bleve/v2/mapping"
-	"github.com/blevesearch/bleve/v2/search/query"
+	"github.com/glycerine/bleve/v2/mapping"
+	"github.com/glycerine/bleve/v2/search/query"
 )
 
 // buildEarlyStopIndex indexes n documents that all match "common", so a bounded

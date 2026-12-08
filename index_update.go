@@ -18,7 +18,7 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/blevesearch/bleve/v2/mapping"
+	"github.com/glycerine/bleve/v2/mapping"
 	index "github.com/blevesearch/bleve_index_api"
 )
 

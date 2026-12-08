@@ -23,11 +23,11 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/blevesearch/bleve/v2/document"
-	"github.com/blevesearch/bleve/v2/search"
-	"github.com/blevesearch/bleve/v2/search/collector"
-	"github.com/blevesearch/bleve/v2/search/query"
-	"github.com/blevesearch/bleve/v2/util"
+	"github.com/glycerine/bleve/v2/document"
+	"github.com/glycerine/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search/collector"
+	"github.com/glycerine/bleve/v2/search/query"
+	"github.com/glycerine/bleve/v2/util"
 	index "github.com/blevesearch/bleve_index_api"
 )
 

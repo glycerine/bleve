@@ -17,8 +17,8 @@ package scorer
 import (
 	"reflect"
 
-	"github.com/blevesearch/bleve/v2/search"
-	"github.com/blevesearch/bleve/v2/size"
+	"github.com/glycerine/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/size"
 )
 
 var reflectStaticSizeConjunctionQueryScorer int

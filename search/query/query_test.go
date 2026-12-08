@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/blevesearch/bleve/v2/geo"
-	"github.com/blevesearch/bleve/v2/mapping"
+	"github.com/glycerine/bleve/v2/geo"
+	"github.com/glycerine/bleve/v2/mapping"
 )
 
 var minNum = 5.1

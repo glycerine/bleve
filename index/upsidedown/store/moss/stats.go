@@ -15,7 +15,7 @@
 package moss
 
 import (
-	"github.com/blevesearch/bleve/v2/util"
+	"github.com/glycerine/bleve/v2/util"
 	store "github.com/blevesearch/upsidedown_store_api"
 )
 

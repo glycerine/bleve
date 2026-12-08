@@ -15,9 +15,9 @@
 package bleve
 
 import (
-	"github.com/blevesearch/bleve/v2/fusion"
-	"github.com/blevesearch/bleve/v2/search"
-	"github.com/blevesearch/bleve/v2/search/query"
+	"github.com/glycerine/bleve/v2/fusion"
+	"github.com/glycerine/bleve/v2/search"
+	"github.com/glycerine/bleve/v2/search/query"
 )
 
 const (
