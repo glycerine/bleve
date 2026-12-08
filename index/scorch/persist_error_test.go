@@ -4,8 +4,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/glycerine/bleve/v2/document"
 	index "github.com/blevesearch/bleve_index_api"
+	"github.com/glycerine/bleve/v2/document"
 )
 
 // A batch whose segment is introduced but cannot be persisted (here, a

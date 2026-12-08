@@ -599,9 +599,12 @@ func (s *Scorch) Batch(batch *index.Batch) (err error) {
 		atomic.AddUint64(&s.stats.TotBatchesEmpty, 1)
 	}
 
-	err = s.prepareSegment(newSegment, ids, batch.InternalOps, batch.PersistedCallback())
+	introduced, err := s.prepareSegment(newSegment, ids, batch.InternalOps, batch.PersistedCallback())
 	if err != nil {
-		if newSegment != nil {
+		// a segment the root holds stays open: only persisting it failed,
+		// and the persister retries it; closing it would leave the root a
+		// closed segment that panics the next batch
+		if newSegment != nil && !introduced {
 			_ = newSegment.Close()
 		}
 		atomic.AddUint64(&s.stats.TotOnErrors, 1)
@@ -641,8 +644,12 @@ func (s *Scorch) Train(batch *index.Batch) error {
 	return fmt.Errorf("training is not supported with this build")
 }
 
+// prepareSegment introduces newSegment into the root and waits until it
+// is applied and, unless batches are unsafe, persisted. introduced says
+// whether the root took the segment: then an error is the persister's,
+// and the segment, live in the root, must stay open.
 func (s *Scorch) prepareSegment(newSegment segment.Segment, ids []string,
-	internalOps map[string][]byte, persistedCallback index.BatchCallback) error {
+	internalOps map[string][]byte, persistedCallback index.BatchCallback) (introduced bool, err error) {
 	// new introduction
 	introduction := &segmentIntroduction{
 		id:                atomic.AddUint64(&s.nextSegmentID, 1),
@@ -670,7 +677,7 @@ func (s *Scorch) prepareSegment(newSegment segment.Segment, ids []string,
 	for _, seg := range root.segment {
 		delta, err := seg.segment.DocNumbers(ids)
 		if err != nil {
-			return err
+			return false, err
 		}
 		introduction.obsoletes[seg.id] = delta
 	}
@@ -680,9 +687,9 @@ func (s *Scorch) prepareSegment(newSegment segment.Segment, ids []string,
 	s.introductions <- introduction
 
 	// block until this segment is applied
-	err := <-introduction.applied
+	err = <-introduction.applied
 	if err != nil {
-		return err
+		return false, err
 	}
 
 	if introduction.persisted != nil {
@@ -695,7 +702,7 @@ func (s *Scorch) prepareSegment(newSegment segment.Segment, ids []string,
 		atomic.StoreUint64(&s.stats.MaxBatchIntroTime, introTime)
 	}
 
-	return err
+	return true, err
 }
 
 func (s *Scorch) SetInternal(key, val []byte) error {
