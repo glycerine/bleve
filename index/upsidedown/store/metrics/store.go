@@ -27,7 +27,7 @@ import (
 
 	"github.com/glycerine/bleve/v2/registry"
 	"github.com/glycerine/bleve/v2/util"
-	"github.com/glycerine/go-metrics"
+	"github.com/blevesearch/go-metrics"
 	store "github.com/blevesearch/upsidedown_store_api"
 )
 

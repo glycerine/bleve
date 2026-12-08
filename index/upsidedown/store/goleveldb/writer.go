@@ -17,7 +17,7 @@ package goleveldb
 import (
 	"fmt"
 
-	"github.com/glycerine/goleveldb/leveldb"
+	"github.com/blevesearch/goleveldb/leveldb"
 	store "github.com/blevesearch/upsidedown_store_api"
 )
 

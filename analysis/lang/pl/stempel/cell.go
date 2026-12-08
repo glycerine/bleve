@@ -17,7 +17,7 @@ package stempel
 import (
 	"fmt"
 
-	"github.com/glycerine/stempel/javadata"
+	"github.com/blevesearch/stempel/javadata"
 )
 
 type cell struct {

@@ -20,9 +20,9 @@ import (
 	"os"
 
 	"github.com/glycerine/bleve/v2/registry"
-	"github.com/glycerine/goleveldb/leveldb"
-	"github.com/glycerine/goleveldb/leveldb/opt"
-	"github.com/glycerine/goleveldb/leveldb/util"
+	"github.com/blevesearch/goleveldb/leveldb"
+	"github.com/blevesearch/goleveldb/leveldb/opt"
+	"github.com/blevesearch/goleveldb/leveldb/util"
 	store "github.com/blevesearch/upsidedown_store_api"
 )
 
