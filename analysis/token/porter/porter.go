@@ -33,18 +33,48 @@ func NewPorterStemmer() *PorterStemmer {
 }
 
 func (s *PorterStemmer) Filter(input analysis.TokenStream) analysis.TokenStream {
-	var buf []rune // reused: the stemmer edits it in place
-	for _, token := range input {
+	var buf []rune  // reused: the stemmer edits it in place
+	var arena []byte // the changed terms, all in one allocation
+	for i, token := range input {
 		// if it is not a protected keyword, stem it
 		if !token.KeyWord {
 			buf = appendRunes(buf[:0], token.Term)
 			stemmedRunes := porterstemmer.StemWithoutLowerCasing(buf)
 			if !sameRunes(token.Term, stemmedRunes) {
-				token.Term = analysis.BuildTermFromRunes(stemmedRunes)
+				n := runesLen(stemmedRunes)
+				if cap(arena)-len(arena) < n {
+					// room for the rest of the terms (a stem is no longer
+					// than its term), up to 64 KB at a time
+					arena = make([]byte, 0, max(min(termBytes(input[i:]), 64<<10), n))
+				}
+				start := len(arena)
+				for _, r := range stemmedRunes {
+					arena = utf8.AppendRune(arena, r)
+				}
+				token.Term = arena[start:len(arena):len(arena)]
 			}
 		}
 	}
 	return input
+}
+
+func runesLen(runes []rune) int {
+	n := 0
+	for _, r := range runes {
+		n += utf8.RuneLen(max(r, 0))
+	}
+	return n
+}
+
+// termBytes is the bytes of the terms of tokens, counted up to 64 KB.
+func termBytes(tokens analysis.TokenStream) int {
+	n := 0
+	for _, t := range tokens {
+		if n += len(t.Term); n >= 64<<10 {
+			break
+		}
+	}
+	return n
 }
 
 // appendRunes appends the runes of b to buf, as bytes.Runes gives them.
