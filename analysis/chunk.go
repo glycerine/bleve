@@ -39,6 +39,14 @@ type WhitespaceSplittableTokenizer interface {
 	WhitespaceSplittable()
 }
 
+// TokenizerInto is a Tokenizer that can make its tokens in Tokens and a
+// stream it is given (slab and ts, either nil), growing them as needed,
+// and return them for the next call, which may overwrite them.
+type TokenizerInto interface {
+	Tokenizer
+	TokenizeInto(input []byte, slab []Token, ts TokenStream) ([]Token, TokenStream)
+}
+
 // Chunkable reports whether a can analyze an input in chunks
 // (AnalyzeInChunks) with the same result as analyzing it whole: a
 // DefaultAnalyzer with no char filters, a WhitespaceSplittableTokenizer
@@ -90,10 +98,20 @@ func chunkEnd(input []byte, start, size int) int {
 // offsets and positions as analyzing the whole input would give them.
 // The tokens passed to fn are not retained afterwards.
 func AnalyzeInChunks(a *DefaultAnalyzer, input []byte, size int, fn func(TokenStream)) {
+	// a tokenizer that can reuses one chunk's Tokens for the next
+	into, reuse := a.Tokenizer.(TokenizerInto)
+	var slab []Token
+	var ts TokenStream
 	pos := 0 // positions used by the chunks so far
 	for start := 0; start < len(input); {
 		end := chunkEnd(input, start, size)
-		tokens := a.Tokenizer.Tokenize(input[start:end])
+		var tokens TokenStream
+		if reuse {
+			slab, ts = into.TokenizeInto(input[start:end], slab, ts)
+			tokens = ts
+		} else {
+			tokens = a.Tokenizer.Tokenize(input[start:end])
+		}
 		for _, t := range tokens {
 			t.Start += start
 			t.End += start

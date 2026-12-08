@@ -110,6 +110,41 @@ func (rt *UnicodeTokenizer) Tokenize(input []byte) analysis.TokenStream {
 	return rv
 }
 
+// TokenizeInto is Tokenize, but makes its Tokens in slab and its stream
+// in ts[:0], growing them as needed, and returns both for reuse: once the
+// tokens are no longer used, the next call may overwrite them.
+func (rt *UnicodeTokenizer) TokenizeInto(input []byte, slab []analysis.Token, ts analysis.TokenStream) ([]analysis.Token, analysis.TokenStream) {
+	ts = ts[:0]
+	n := 0
+	segmenter := segment.NewWordSegmenterDirect(input)
+	start := 0
+	pos := 1
+	for segmenter.Segment() {
+		segmentBytes := segmenter.Bytes()
+		end := start + len(segmentBytes)
+		if segmenter.Type() != segment.None {
+			if n == len(slab) {
+				// a new slab: the tokens made so far stay where they are
+				slab = make([]analysis.Token, max(2*len(slab), 1024))
+				n = 0
+			}
+			token := &slab[n]
+			n++
+			*token = analysis.Token{
+				Term:     segmentBytes,
+				Start:    start,
+				End:      end,
+				Position: pos,
+				Type:     convertType(segmenter.Type()),
+			}
+			ts = append(ts, token)
+			pos++
+		}
+		start = end
+	}
+	return slab, ts
+}
+
 func UnicodeTokenizerConstructor(config map[string]interface{}, cache *registry.Cache) (analysis.Tokenizer, error) {
 	return NewUnicodeTokenizer(), nil
 }
