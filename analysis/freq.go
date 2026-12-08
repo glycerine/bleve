@@ -50,31 +50,14 @@ type TokenFrequencyBuilder struct {
 	// inputLen: the bytes of the field, if known (SetInputLen)
 	inputLen int
 
-	// arena: where grown packed locations are carved from
+	// arena: what packing reuses
 	arena packArena
 }
 
-// packArena hands out byte slices of an exact capacity from shared
-// pages, so that a term's packed locations, grown to their projected
-// size, take that size rather than the next malloc size class (a 4,125
-// byte slice takes 4,864 bytes of heap).
+// packArena is what a builder's packing reuses: the scratch a block is
+// packed into (PackedLocs.packTail).
 type packArena struct {
-	page    []byte
-	scratch []byte // for packing a block (PackedLocs.packTail)
-}
-
-const packArenaPage = 1 << 20
-
-func (a *packArena) carve(n int) []byte {
-	if n > packArenaPage/8 {
-		return make([]byte, 0, n)
-	}
-	if cap(a.page)-len(a.page) < n {
-		a.page = make([]byte, 0, packArenaPage)
-	}
-	l := len(a.page)
-	a.page = a.page[:l+n]
-	return a.page[l : l : l+n]
+	scratch []byte
 }
 
 // SetInputLen tells the builder the field's length in bytes, so that
@@ -120,11 +103,8 @@ func (p *PackedLocs) add(pos, start, end, inputLen int, arena *packArena) {
 			2*(len(p.Bytes)-int(p.tailStart)) + 3*binary.MaxVarintLen64
 		switch {
 		case want > 4*cap(p.Bytes):
-			// still far off: grow on the heap, where it can be freed
+			// still far off
 			p.Bytes = slices.Grow(p.Bytes, 4*cap(p.Bytes)-len(p.Bytes))
-		case want > cap(p.Bytes) && arena != nil:
-			// the projected size: carved exactly
-			p.Bytes = append(arena.carve(want), p.Bytes...)
 		case want > cap(p.Bytes):
 			p.Bytes = slices.Grow(p.Bytes, want-len(p.Bytes))
 		}
