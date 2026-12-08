@@ -16,6 +16,7 @@ package analysis
 
 import (
 	"encoding/binary"
+	"unsafe"
 
 	index "github.com/blevesearch/bleve_index_api"
 )
@@ -25,6 +26,12 @@ func TokenFrequency(tokens TokenStream, arrayPositions []uint64, options index.F
 	b.Add(tokens)
 	return b.Frequencies()
 }
+
+// keyBytes is the bytes of a term's map key, for its TokenFreq's Term:
+// the token's own Term bytes may be a buffer reused for the next chunk
+// (AnalyzeInChunks with copyChunks), and the key is a copy already.
+// Nothing changes a TokenFreq's Term.
+func keyBytes(k string) []byte { return unsafe.Slice(unsafe.StringData(k), len(k)) }
 
 // TokenFrequencyBuilder gathers the token frequencies of a field from its
 // tokens, given a part at a time (Add), as TokenFrequency does for all of
@@ -140,8 +147,8 @@ func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
 		for _, token := range tokens {
 			pt, ok := b.packed[string(token.Term)]
 			if !ok {
-				pt = &packedTerm{tf: index.TokenFreq{Term: token.Term}}
 				k := string(token.Term)
+				pt = &packedTerm{tf: index.TokenFreq{Term: keyBytes(k)}}
 				b.packed[k] = pt
 				rv[k] = &pt.tf
 			}
@@ -168,11 +175,12 @@ func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
 			if ok {
 				curr.Locations = append(curr.Locations, &tls[tlNext])
 			} else {
+				k := string(token.Term)
 				curr = &index.TokenFreq{
-					Term:      token.Term,
+					Term:      keyBytes(k),
 					Locations: []*index.TokenLocation{&tls[tlNext]},
 				}
-				rv[string(token.Term)] = curr
+				rv[k] = curr
 			}
 
 			if !options.SkipFreqNorm() {
@@ -185,10 +193,11 @@ func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
 		for _, token := range tokens {
 			curr, exists := rv[string(token.Term)]
 			if !exists {
+				k := string(token.Term)
 				curr = &index.TokenFreq{
-					Term: token.Term,
+					Term: keyBytes(k),
 				}
-				rv[string(token.Term)] = curr
+				rv[k] = curr
 			}
 
 			if !options.SkipFreqNorm() {

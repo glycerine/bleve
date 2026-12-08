@@ -96,8 +96,12 @@ func chunkEnd(input []byte, start, size int) int {
 // AnalyzeInChunks analyzes input with a (which must be Chunkable) in
 // chunks of about size bytes, passing each chunk's tokens to fn with
 // offsets and positions as analyzing the whole input would give them.
-// The tokens passed to fn are not retained afterwards.
-func AnalyzeInChunks(a *DefaultAnalyzer, input []byte, size int, fn func(TokenStream)) {
+// The tokens passed to fn are not retained afterwards. With copyChunks,
+// input is left as it was: each chunk is analyzed in a copy (in one
+// buffer reused for every chunk), so fn must not keep its tokens' Term
+// bytes either.
+func AnalyzeInChunks(a *DefaultAnalyzer, input []byte, size int, copyChunks bool, fn func(TokenStream)) {
+	var scratch []byte
 	// a tokenizer that can reuses one chunk's Tokens for the next
 	into, reuse := a.Tokenizer.(TokenizerInto)
 	var slab []Token
@@ -105,12 +109,17 @@ func AnalyzeInChunks(a *DefaultAnalyzer, input []byte, size int, fn func(TokenSt
 	pos := 0 // positions used by the chunks so far
 	for start := 0; start < len(input); {
 		end := chunkEnd(input, start, size)
+		chunk := input[start:end]
+		if copyChunks {
+			scratch = append(scratch[:0], chunk...)
+			chunk = scratch
+		}
 		var tokens TokenStream
 		if reuse {
-			slab, ts = into.TokenizeInto(input[start:end], slab, ts)
+			slab, ts = into.TokenizeInto(chunk, slab, ts)
 			tokens = ts
 		} else {
-			tokens = a.Tokenizer.Tokenize(input[start:end])
+			tokens = a.Tokenizer.Tokenize(chunk)
 		}
 		for _, t := range tokens {
 			t.Start += start

@@ -254,7 +254,7 @@ func (fm *FieldMapping) processString(propertyValueString string, pathString str
 	switch fm.Type {
 	case "text":
 		analyzer := fm.analyzerForField(path, context)
-		field := document.NewTextFieldCustom(fieldName, indexes, []byte(propertyValueString), options, analyzer)
+		field := document.NewTextFieldFromString(fieldName, indexes, propertyValueString, options, analyzer)
 		context.doc.AddField(field)
 
 		if !fm.IncludeInAll {

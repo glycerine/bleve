@@ -15,12 +15,14 @@
 package document
 
 import (
+	"bytes"
 	"fmt"
 	"reflect"
+	"unsafe"
 
+	index "github.com/blevesearch/bleve_index_api"
 	"github.com/glycerine/bleve/v2/analysis"
 	"github.com/glycerine/bleve/v2/size"
-	index "github.com/blevesearch/bleve_index_api"
 )
 
 var reflectStaticSizeTextField int
@@ -50,6 +52,9 @@ type TextField struct {
 	// packed (in fb), not as TokenLocations (see PackLocations)
 	packLocs bool
 	fb       *analysis.TokenFrequencyBuilder
+
+	// readOnly: value is a string's bytes, never to be changed
+	readOnly bool
 }
 
 // PackLocations asks that the field, if large enough to be analyzed in
@@ -121,12 +126,9 @@ func (t *TextField) Analyze() {
 	var tokens analysis.TokenStream
 	if t.analyzer != nil {
 		bytesToAnalyze := t.Value()
-		if t.options.IsStored() {
-			// need to copy
-			bytesCopied := make([]byte, len(bytesToAnalyze))
-			copy(bytesCopied, bytesToAnalyze)
-			bytesToAnalyze = bytesCopied
-		}
+		// analysis changes what it analyzes (lowercasing in place): a
+		// stored or read-only value is analyzed in a copy
+		keep := t.options.IsStored() || t.readOnly
 		if da, ok := analysis.Chunkable(t.analyzer); ok && len(bytesToAnalyze) > AnalyzeChunkBytes {
 			// a large field, analyzed a chunk at a time: the same
 			// result, without every token in memory at once
@@ -135,13 +137,17 @@ func (t *TextField) Analyze() {
 				newBuilder = analysis.NewPackedTokenFrequencyBuilder
 			}
 			fb := newBuilder(t.arrayPositions, t.options, len(bytesToAnalyze)/8)
-			analysis.AnalyzeInChunks(da, bytesToAnalyze, AnalyzeChunkBytes, fb.Add)
+			// a chunk at a time, copied if the value is to be kept
+			analysis.AnalyzeInChunks(da, bytesToAnalyze, AnalyzeChunkBytes, keep, fb.Add)
 			t.length = fb.Len()
 			t.frequencies = fb.Frequencies()
 			if fb.IsPacked() {
 				t.fb = fb
 			}
 			return
+		}
+		if keep {
+			bytesToAnalyze = bytes.Clone(bytesToAnalyze)
 		}
 		tokens = t.analyzer.Analyze(bytesToAnalyze)
 	} else {
@@ -215,7 +221,14 @@ func NewTextFieldCustom(name string, arrayPositions []uint64, value []byte, opti
 	}
 }
 
-// NewTextFieldFromString is NewTextFieldCustom for a string value.
+// NewTextFieldFromString is NewTextFieldCustom for a string value. A
+// large value is not copied: the field refers to the string, which
+// analysis leaves as it is (it lowercases a chunk at a time in a copy).
 func NewTextFieldFromString(name string, arrayPositions []uint64, value string, options index.FieldIndexingOptions, analyzer analysis.Analyzer) *TextField {
-	return NewTextFieldCustom(name, arrayPositions, []byte(value), options, analyzer)
+	if len(value) <= AnalyzeChunkBytes {
+		return NewTextFieldCustom(name, arrayPositions, []byte(value), options, analyzer)
+	}
+	f := NewTextFieldCustom(name, arrayPositions, unsafe.Slice(unsafe.StringData(value), len(value)), options, analyzer)
+	f.readOnly = true
+	return f
 }
