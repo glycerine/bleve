@@ -57,6 +57,8 @@ github.com/glycerine/vellum v1.2.1-jea-01 h1:buUXpUVuJ1MfdikcKgUT2KEJaBqYJLOb5nd
 github.com/glycerine/vellum v1.2.1-jea-01/go.mod h1:puMovDG+qurHH9N4q57csuIMxLnQd65HI/UMK03ZzCQ=
 github.com/glycerine/zapx/v17 v17.2.6-jea-05 h1:rzsdnR/2bJ0V/JroCeVNy9cta5HmV7cGaQtkh4GDiIo=
 github.com/glycerine/zapx/v17 v17.2.6-jea-05/go.mod h1:2stRWKuVblufN0wyBVz8nqecxKEHXicRpg4oAkWvR5w=
+github.com/glycerine/zapx/v17 v17.2.6-jea-06 h1:8TXBaPL4NLO784xCFzAcYRQ5TEd+Wu7FE8shvK9uQno=
+github.com/glycerine/zapx/v17 v17.2.6-jea-06/go.mod h1:2stRWKuVblufN0wyBVz8nqecxKEHXicRpg4oAkWvR5w=
 github.com/golang/protobuf v1.2.0/go.mod h1:6lQm79b+lXiMfvg/cZm0SGofjICqVBUtrP5yJMmIC1U=
 github.com/golang/snappy v0.0.0-20180518054509-2e65f85255db/go.mod h1:/XxbfmMg8lxefKM7IXC3fBNl/7bRcc72aCRzEWrmP2Q=
 github.com/golang/snappy v1.0.0 h1:Oy607GVXHs7RtbggtPBnr2RmDArIsAefDwvrdWvRhGs=
