@@ -26,15 +26,31 @@ const Name = "flexiblego"
 
 type DateTimeParser struct {
 	layouts []string
+	maxLen  int // no input longer than this matches a layout
 }
 
+// maxLenSlack: how much longer than its layout a value may be (month and
+// day names, zone abbreviations, and fractional seconds, which Parse
+// takes after the seconds even where the layout has none).
+const maxLenSlack = 256
+
 func New(layouts []string) *DateTimeParser {
+	n := 0
+	for _, l := range layouts {
+		n = max(n, len(l))
+	}
 	return &DateTimeParser{
 		layouts: layouts,
+		maxLen:  n + maxLenSlack,
 	}
 }
 
 func (p *DateTimeParser) ParseDateTime(input string) (time.Time, string, error) {
+	// a long text is not a date: and every layout it failed to match
+	// would copy it into its error
+	if len(input) > p.maxLen {
+		return time.Time{}, "", analysis.ErrInvalidDateTime
+	}
 	for _, layout := range p.layouts {
 		rv, err := time.Parse(layout, input)
 		if err == nil {
