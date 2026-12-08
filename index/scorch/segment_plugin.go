@@ -152,3 +152,9 @@ func (s *Scorch) loadSpatialAnalyzerPlugin(typ string) error {
 	}
 	return nil
 }
+
+// SegmentVersion is the version of the segment plugin this index's
+// segments are written and read with.
+func (s *Scorch) SegmentVersion() uint32 {
+	return s.segPlugin.Version()
+}
