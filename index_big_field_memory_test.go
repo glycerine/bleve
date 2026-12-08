@@ -78,17 +78,17 @@ func TestIndexBigFieldMemory(t *testing.T) {
 		t.Fatalf("phrase search: %v %v", err, r)
 	}
 	// what stays: the field's bytes (1x, analysis lowercases them in
-	// place), its term locations packed (about 0.6x, shared with _all),
-	// and the segment, its locations block-packed, made room for at once
-	// rather than doubled into, plus garbage the collector has yet to
-	// free. Before packing: 19x, and 41x allocated; with delta-encoded
-	// locations on disk, 2.9x and 3.3x.
-	if peak > 2*n {
-		t.Fatalf("indexing a %d MB field grew the heap by %d MB (%.1fx), want at most 2x",
+	// place), its term locations packed in zap's blocks (a few percent
+	// here, the text being regular, and shared with _all), and the
+	// segment, which copies them, made room for at once. Before packing:
+	// 19x, and 41x allocated; with delta-encoded locations, 2.9x and
+	// 3.3x; block-packed on disk only, 1.5x and 1.9x.
+	if peak > 13*n/10 {
+		t.Fatalf("indexing a %d MB field grew the heap by %d MB (%.1fx), want at most 1.3x",
 			n>>20, peak>>20, float64(peak)/float64(n))
 	}
-	if alloc > 25*uint64(n)/10 {
-		t.Fatalf("indexing a %d MB field allocated %d MB (%.1fx), want at most 2.5x",
+	if alloc > 13*uint64(n)/10 {
+		t.Fatalf("indexing a %d MB field allocated %d MB (%.1fx), want at most 1.3x",
 			n>>20, alloc>>20, float64(alloc)/float64(n))
 	}
 }
