@@ -6,6 +6,7 @@ import (
 	"math/rand"
 	"reflect"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -154,7 +155,13 @@ func postingsOf(t *testing.T, idx Index, field string) map[string][]posting {
 			// document's fields were mapped (a Go map's order)
 			sort.Slice(p.Vecs, func(i, j int) bool {
 				a, b := p.Vecs[i], p.Vecs[j]
-				return a.Field < b.Field || a.Field == b.Field && a.Pos < b.Pos
+				if a.Field != b.Field {
+					return a.Field < b.Field
+				}
+				if c := slices.Compare(a.AP, b.AP); c != 0 {
+					return c < 0
+				}
+				return a.Pos < b.Pos || a.Pos == b.Pos && a.Start < b.Start
 			})
 			out[term] = append(out[term], p)
 		}
@@ -207,10 +214,28 @@ func TestIndexChunkedFieldsSamePostings(t *testing.T) {
 		if !reflect.DeepEqual(w, c) {
 			for term, wp := range w {
 				if !reflect.DeepEqual(wp, c[term]) {
-					t.Fatalf("%s: term %q: whole %+v\nchunked %+v", field, term, wp, c[term])
+					t.Fatalf("%s: term %q: %s", field, term, firstDiff(wp, c[term]))
 				}
 			}
 			t.Fatalf("%s: %d terms whole, %d chunked", field, len(w), len(c))
 		}
 	}
+}
+
+func firstDiff(w, c []posting) string {
+	if len(w) != len(c) {
+		return fmt.Sprintf("%d postings whole, %d chunked", len(w), len(c))
+	}
+	for i := range w {
+		if w[i].Doc != c[i].Doc || w[i].Freq != c[i].Freq || w[i].Norm != c[i].Norm || len(w[i].Vecs) != len(c[i].Vecs) {
+			return fmt.Sprintf("posting %d: whole %s freq %d norm %v %d vecs, chunked %s freq %d norm %v %d vecs",
+				i, w[i].Doc, w[i].Freq, w[i].Norm, len(w[i].Vecs), c[i].Doc, c[i].Freq, c[i].Norm, len(c[i].Vecs))
+		}
+		for j := range w[i].Vecs {
+			if !reflect.DeepEqual(w[i].Vecs[j], c[i].Vecs[j]) {
+				return fmt.Sprintf("doc %s vec %d: whole %+v chunked %+v", w[i].Doc, j, w[i].Vecs[j], c[i].Vecs[j])
+			}
+		}
+	}
+	return "equal"
 }

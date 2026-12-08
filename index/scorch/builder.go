@@ -139,7 +139,7 @@ func (o *Builder) executeBatchLOCKED(batch *index.Batch) (err error) {
 			// insert _id field
 			doc.AddIDField()
 			// perform analysis directly
-			analyze(doc, nil)
+			analyze(doc, nil, packsLocations(o.segPlugin))
 			analysisResults = append(analysisResults, doc)
 		}
 	}

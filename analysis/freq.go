@@ -15,6 +15,8 @@
 package analysis
 
 import (
+	"encoding/binary"
+
 	index "github.com/blevesearch/bleve_index_api"
 )
 
@@ -32,6 +34,85 @@ type TokenFrequencyBuilder struct {
 	arrayPositions []uint64
 	options        index.FieldIndexingOptions
 	n              int
+
+	// packed: the term locations are kept packed (PackedLocs) instead
+	// of as TokenLocations, which the TokenFreqs then do not have
+	packed map[string]*packedTerm
+}
+
+// packedTerm is a term's frequency (whose Locations stay nil) and its
+// packed locations.
+type packedTerm struct {
+	tf   index.TokenFreq
+	locs PackedLocs
+}
+
+// PackedLocs is a term's locations in a field, packed: for each in turn
+// the zigzag varint of its position less the previous one's, then of
+// its start less the previous one's (both from 0), then the uvarint of
+// its end less its start. That is 3 to 6 bytes a location, where a
+// TokenLocation and a pointer to it take 72.
+type PackedLocs struct {
+	N     int    // the number of locations
+	Bytes []byte // the locations, packed
+
+	pos, start int // the last location's
+}
+
+func (p *PackedLocs) add(pos, start, end int) {
+	p.Bytes = binary.AppendVarint(p.Bytes, int64(pos-p.pos))
+	p.Bytes = binary.AppendVarint(p.Bytes, int64(start-p.start))
+	p.Bytes = binary.AppendUvarint(p.Bytes, uint64(end-start))
+	p.pos, p.start = pos, start
+	p.N++
+}
+
+// VisitPackedLocs calls fn with each of the n locations packed in b.
+func VisitPackedLocs(b []byte, n int, fn func(pos, start, end int)) {
+	pos, start := 0, 0
+	for range n {
+		dp, k := binary.Varint(b)
+		b = b[k:]
+		ds, k := binary.Varint(b)
+		b = b[k:]
+		l, k := binary.Uvarint(b)
+		b = b[k:]
+		pos += int(dp)
+		start += int(ds)
+		fn(pos, start, start+int(l))
+	}
+}
+
+// NewPackedTokenFrequencyBuilder is NewTokenFrequencyBuilder, but keeps
+// the term locations packed (see Packed) rather than in the
+// TokenFreqs.
+func NewPackedTokenFrequencyBuilder(arrayPositions []uint64, options index.FieldIndexingOptions, tokens int) *TokenFrequencyBuilder {
+	b := NewTokenFrequencyBuilder(arrayPositions, options, tokens)
+	if options.IncludeTermVectors() {
+		b.packed = make(map[string]*packedTerm, min(tokens, maxFreqMapHint))
+	}
+	return b
+}
+
+// Packed returns the packed locations of term, or nil when the builder
+// does not pack them or term has none.
+func (b *TokenFrequencyBuilder) Packed(term string) *PackedLocs {
+	if pt := b.packed[term]; pt != nil {
+		return &pt.locs
+	}
+	return nil
+}
+
+// IsPacked reports whether the builder packs the term locations.
+func (b *TokenFrequencyBuilder) IsPacked() bool { return b.packed != nil }
+
+// PackedSize is the memory the packed locations take.
+func (b *TokenFrequencyBuilder) PackedSize() int {
+	n := 0
+	for k, pt := range b.packed {
+		n += len(k) + cap(pt.locs.Bytes) + 128
+	}
+	return n
 }
 
 // maxFreqMapHint bounds the initial size of the term map: a field's
@@ -55,6 +136,22 @@ func (b *TokenFrequencyBuilder) Frequencies() index.TokenFrequencies { return b.
 func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
 	b.n += len(tokens)
 	rv, options, arrayPositions := b.rv, b.options, b.arrayPositions
+	if b.packed != nil {
+		for _, token := range tokens {
+			pt, ok := b.packed[string(token.Term)]
+			if !ok {
+				pt = &packedTerm{tf: index.TokenFreq{Term: token.Term}}
+				k := string(token.Term)
+				b.packed[k] = pt
+				rv[k] = &pt.tf
+			}
+			pt.locs.add(token.Position, token.Start, token.End)
+			if !options.SkipFreqNorm() {
+				pt.tf.SetFrequency(pt.tf.Frequency() + 1)
+			}
+		}
+		return
+	}
 	if options.IncludeTermVectors() {
 		tls := make([]index.TokenLocation, len(tokens))
 		tlNext := 0

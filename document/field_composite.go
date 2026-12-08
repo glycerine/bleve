@@ -38,6 +38,18 @@ type CompositeField struct {
 	options              index.FieldIndexingOptions
 	totalLength          int
 	compositeFrequencies index.TokenFrequencies
+
+	// packedSources: the composed fields whose term locations are
+	// packed, and so not in compositeFrequencies (see ComposePacked)
+	packedSources []packedLocsField
+}
+
+// packedLocsField is a field whose term locations may be packed
+// (TextField.PackLocations).
+type packedLocsField interface {
+	index.Field
+	HasPackedLocations() bool
+	VisitPackedLocations(term string, fn func(field string, arrayPositions []uint64, n int, packed []byte))
 }
 
 func NewCompositeField(name string, defaultInclude bool, include []string, exclude []string) *CompositeField {
@@ -122,6 +134,38 @@ func (c *CompositeField) Compose(field string, length int, freq index.TokenFrequ
 	if c.includesField(field) {
 		c.totalLength += length
 		c.compositeFrequencies.MergeAll(field, freq)
+	}
+}
+
+// ComposePacked is Compose for an analyzed field whose term locations are
+// packed: the composite refers to them, rather than copying them, and
+// gives them with VisitPackedLocations. It reports whether f was such a
+// field; if not, Compose it.
+func (c *CompositeField) ComposePacked(f index.Field) bool {
+	pf, ok := f.(packedLocsField)
+	if !ok || !pf.HasPackedLocations() {
+		return false
+	}
+	if c.includesField(f.Name()) {
+		c.totalLength += f.AnalyzedLength()
+		c.compositeFrequencies.MergeAll(f.Name(), f.AnalyzedTokenFrequencies())
+		c.packedSources = append(c.packedSources, pf)
+	}
+	return true
+}
+
+// HasPackedLocations reports whether some of the composite's term
+// locations are packed.
+func (c *CompositeField) HasPackedLocations() bool { return len(c.packedSources) > 0 }
+
+// VisitPackedLocations calls fn with the packed locations of term in each
+// composed field that has them, field naming that field.
+func (c *CompositeField) VisitPackedLocations(term string, fn func(field string, arrayPositions []uint64, n int, packed []byte)) {
+	for _, src := range c.packedSources {
+		name := src.Name()
+		src.VisitPackedLocations(term, func(_ string, ap []uint64, n int, packed []byte) {
+			fn(name, ap, n, packed)
+		})
 	}
 }
 

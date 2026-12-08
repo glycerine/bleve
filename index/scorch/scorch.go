@@ -551,7 +551,7 @@ func (s *Scorch) Batch(batch *index.Batch) (err error) {
 				if doc != nil {
 					// put the work on the queue
 					s.analysisQueue.Queue(func() {
-						analyze(doc, s.setSpatialAnalyzerPlugin)
+						analyze(doc, s.setSpatialAnalyzerPlugin, packsLocations(s.segPlugin))
 						resultChan <- doc
 					})
 				}
@@ -869,7 +869,7 @@ func (s *Scorch) StatsMap() map[string]interface{} {
 }
 
 func (s *Scorch) Analyze(d index.Document) {
-	analyze(d, s.setSpatialAnalyzerPlugin)
+	analyze(d, s.setSpatialAnalyzerPlugin, packsLocations(s.segPlugin))
 }
 
 type customAnalyzerPluginInitFunc func(field index.Field)
@@ -885,18 +885,34 @@ func (s *Scorch) setSpatialAnalyzerPlugin(f index.Field) {
 	}
 }
 
-func analyze(d index.Document, fn customAnalyzerPluginInitFunc) {
+// packsLocations reports whether segments of plugin read packed term
+// locations (see analyze).
+func packsLocations(plugin SegmentPlugin) bool {
+	p, ok := plugin.(interface{ PackedLocations() bool })
+	return ok && p.PackedLocations()
+}
+
+// analyze analyzes the fields of d and composes its composite fields.
+// With packLocs (when the segment plugin reads them), a large field keeps
+// its term locations packed (document.TextField.PackLocations).
+func analyze(d index.Document, fn customAnalyzerPluginInitFunc, packLocs bool) {
 	d.VisitFields(func(field index.Field) {
 		if field.Options().IsIndexed() {
 			if fn != nil {
 				fn(field)
 			}
 
+			if pf, ok := field.(interface{ PackLocations() }); ok && packLocs {
+				pf.PackLocations()
+			}
 			field.Analyze()
 
 			if d.HasComposite() && field.Name() != "_id" {
 				// see if any of the composite fields need this
 				d.VisitComposite(func(cf index.CompositeField) {
+					if pc, ok := cf.(interface{ ComposePacked(index.Field) bool }); ok && pc.ComposePacked(field) {
+						return
+					}
 					cf.Compose(field.Name(), field.AnalyzedLength(), field.AnalyzedTokenFrequencies())
 				})
 				// Since the encoded geoShape is only necessary within the doc values
@@ -926,7 +942,7 @@ func analyze(d index.Document, fn customAnalyzerPluginInitFunc) {
 	if nd, ok := d.(index.NestedDocument); ok {
 		nd.VisitNestedDocuments(func(doc index.Document) {
 			doc.AddIDField()
-			analyze(doc, fn)
+			analyze(doc, fn, packLocs)
 		})
 	}
 }

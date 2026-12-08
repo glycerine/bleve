@@ -45,6 +45,33 @@ type TextField struct {
 	numPlainTextBytes uint64
 	length            int
 	frequencies       index.TokenFrequencies
+
+	// packLocs: a field analyzed in chunks keeps its term locations
+	// packed (in fb), not as TokenLocations (see PackLocations)
+	packLocs bool
+	fb       *analysis.TokenFrequencyBuilder
+}
+
+// PackLocations asks that the field, if large enough to be analyzed in
+// chunks, keep its term locations packed: its TokenFreqs then have no
+// Locations, and VisitPackedLocations gives them. Only an index whose
+// segments read packed locations (zapx's) asks for this.
+func (t *TextField) PackLocations() { t.packLocs = true }
+
+// HasPackedLocations reports whether the field's term locations are
+// packed (see PackLocations).
+func (t *TextField) HasPackedLocations() bool { return t.fb != nil && t.fb.IsPacked() }
+
+// VisitPackedLocations calls fn with term's packed locations, if the
+// field has any: field is "" (this field), and packed holds n locations
+// as analysis.PackedLocs describes.
+func (t *TextField) VisitPackedLocations(term string, fn func(field string, arrayPositions []uint64, n int, packed []byte)) {
+	if t.fb == nil {
+		return
+	}
+	if pl := t.fb.Packed(term); pl != nil {
+		fn("", t.arrayPositions, pl.N, pl.Bytes)
+	}
 }
 
 func (t *TextField) Size() int {
@@ -56,7 +83,14 @@ func (t *TextField) Size() int {
 		len(t.name) +
 		len(t.arrayPositions)*size.SizeOfUint64 +
 		len(t.value) +
-		freqSize
+		freqSize + t.packedSize()
+}
+
+func (t *TextField) packedSize() int {
+	if t.fb == nil {
+		return 0
+	}
+	return t.fb.PackedSize()
 }
 
 func (t *TextField) Name() string {
@@ -96,10 +130,17 @@ func (t *TextField) Analyze() {
 		if da, ok := analysis.Chunkable(t.analyzer); ok && len(bytesToAnalyze) > AnalyzeChunkBytes {
 			// a large field, analyzed a chunk at a time: the same
 			// result, without every token in memory at once
-			fb := analysis.NewTokenFrequencyBuilder(t.arrayPositions, t.options, len(bytesToAnalyze)/8)
+			newBuilder := analysis.NewTokenFrequencyBuilder
+			if t.packLocs {
+				newBuilder = analysis.NewPackedTokenFrequencyBuilder
+			}
+			fb := newBuilder(t.arrayPositions, t.options, len(bytesToAnalyze)/8)
 			analysis.AnalyzeInChunks(da, bytesToAnalyze, AnalyzeChunkBytes, fb.Add)
 			t.length = fb.Len()
 			t.frequencies = fb.Frequencies()
+			if fb.IsPacked() {
+				t.fb = fb
+			}
 			return
 		}
 		tokens = t.analyzer.Analyze(bytesToAnalyze)
