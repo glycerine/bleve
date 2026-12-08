@@ -1,13 +1,18 @@
 package bleve
 
 import (
+	"context"
 	"fmt"
+	"math/rand"
+	"reflect"
 	"runtime"
+	"sort"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/glycerine/bleve/v2/analysis/lang/en"
+	"github.com/glycerine/bleve/v2/document"
 )
 
 // heapPeak runs f and returns the peak heap growth over the live heap
@@ -70,5 +75,142 @@ func TestIndexBigFieldMemory(t *testing.T) {
 	r, err := idx.Search(NewSearchRequest(NewMatchPhraseQuery("bravo1 charlie2")))
 	if err != nil || r.Total != 1 {
 		t.Fatalf("phrase search: %v %v", err, r)
+	}
+	// the source string and its analyzed copy are 2x; the term locations
+	// of the field and of _all, packed, and the segment built from them
+	// should take little more
+	if peak > 6*n {
+		t.Fatalf("indexing a %d MB field grew the heap by %d MB (%.1fx), want at most 6x",
+			n>>20, peak>>20, float64(peak)/float64(n))
+	}
+}
+
+// varietyText mixes words, stop words, possessives, numbers, punctuation,
+// non-ASCII letters and line breaks.
+func varietyText(n int, seed int64) string {
+	r := rand.New(rand.NewSource(seed))
+	parts := []string{"the", "The", "John's", "running", "families", "x1", "42", "3.14",
+		"don't", "café", "naïve", "日本語", "foo-bar", "e-mail", "U.S.A.", ",", ".",
+		"(paren)", "über", "Straße", "fox", "jumps", "brown"}
+	seps := []string{" ", " ", " ", "  ", "\n", "\r\n", "\t", ", ", ". "}
+	var b strings.Builder
+	for b.Len() < n {
+		b.WriteString(parts[r.Intn(len(parts))])
+		b.WriteString(seps[r.Intn(len(seps))])
+	}
+	return b.String()
+}
+
+type vec struct {
+	Field           string
+	Pos, Start, End uint64
+	AP              []uint64
+}
+
+type posting struct {
+	Doc  string
+	Freq uint64
+	Norm float64
+	Vecs []vec
+}
+
+// postingsOf is every term of field with its postings, term vectors included.
+func postingsOf(t *testing.T, idx Index, field string) map[string][]posting {
+	t.Helper()
+	ai, err := idx.Advanced()
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := ai.Reader()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	d, err := r.FieldDict(field)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var terms []string
+	for e, err := d.Next(); e != nil && err == nil; e, err = d.Next() {
+		terms = append(terms, e.Term)
+	}
+	d.Close()
+	out := map[string][]posting{}
+	for _, term := range terms {
+		tfr, err := r.TermFieldReader(context.Background(), []byte(term), field, true, true, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for td, err := tfr.Next(nil); td != nil && err == nil; td, err = tfr.Next(nil) {
+			id, err := r.ExternalID(td.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p := posting{Doc: id, Freq: td.Freq, Norm: td.Norm}
+			for _, v := range td.Vectors {
+				p.Vecs = append(p.Vecs, vec{v.Field, v.Pos, v.Start, v.End, v.ArrayPositions})
+			}
+			// _all's locations come field by field, in the order the
+			// document's fields were mapped (a Go map's order)
+			sort.Slice(p.Vecs, func(i, j int) bool {
+				a, b := p.Vecs[i], p.Vecs[j]
+				return a.Field < b.Field || a.Field == b.Field && a.Pos < b.Pos
+			})
+			out[term] = append(out[term], p)
+		}
+		tfr.Close()
+	}
+	return out
+}
+
+// An index whose large fields are analyzed in chunks (and their term
+// locations packed) holds exactly the postings, frequencies, norms and
+// term vectors of one whose fields are analyzed whole, for the fields
+// and for _all, with small and large fields, arrays, in one batch.
+func TestIndexChunkedFieldsSamePostings(t *testing.T) {
+	defer func(c int) { document.AnalyzeChunkBytes = c }(document.AnalyzeChunkBytes)
+	docs := map[string]map[string]any{
+		"a": {"title": "the brown fox", "body": varietyText(200<<10, 1), "notes": varietyText(90<<10, 2)},
+		"b": {"title": "jumps", "body": varietyText(50<<10, 3),
+			"tags": []any{varietyText(40<<10, 4), "fox brown", varietyText(30<<10, 5)}},
+		"c": {"body": "a small one: the fox's families"},
+	}
+	build := func(chunk int) Index {
+		document.AnalyzeChunkBytes = chunk
+		im := NewIndexMapping()
+		im.DefaultAnalyzer = en.AnalyzerName
+		im.StoreDynamic = false
+		idx, err := New(t.TempDir()+"/x", im)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b := idx.NewBatch()
+		for id, d := range docs {
+			if err := b.Index(id, d); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := idx.Batch(b); err != nil {
+			t.Fatal(err)
+		}
+		return idx
+	}
+	whole := build(1 << 40)
+	defer whole.Close()
+	chunked := build(10 << 10)
+	defer chunked.Close()
+	for _, field := range []string{"_all", "body", "notes", "tags", "title"} {
+		w, c := postingsOf(t, whole, field), postingsOf(t, chunked, field)
+		if len(w) == 0 {
+			t.Fatalf("%s: no terms", field)
+		}
+		if !reflect.DeepEqual(w, c) {
+			for term, wp := range w {
+				if !reflect.DeepEqual(wp, c[term]) {
+					t.Fatalf("%s: term %q: whole %+v\nchunked %+v", field, term, wp, c[term])
+				}
+			}
+			t.Fatalf("%s: %d terms whole, %d chunked", field, len(w), len(c))
+		}
 	}
 }
