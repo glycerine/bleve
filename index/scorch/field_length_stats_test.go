@@ -27,7 +27,7 @@ func TestFieldLengthStats(t *testing.T) {
 	put := func(id, body string) {
 		d := document.NewDocument(id)
 		if body != "" {
-			d.AddField(document.NewTextField("body", nil, []byte(body)))
+			d.AddField(document.NewTextFieldWithAnalyzer("body", nil, []byte(body), testAnalyzer))
 		}
 		if err := idx.Update(d); err != nil {
 			t.Fatal(err)

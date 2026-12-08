@@ -614,7 +614,7 @@ func TestBytesRead(t *testing.T) {
 	stats, _ := idx.StatsMap()["index"].(map[string]interface{})
 	prevBytesRead, _ := stats["num_bytes_read_at_query_time"].(uint64)
 
-	expectedBytesRead := uint64(24400)
+	expectedBytesRead := uint64(25630) // 24400 + the field lengths section in each field's section table
 	if supportForVectorSearch {
 		expectedBytesRead = 24810
 	}
@@ -772,7 +772,7 @@ func TestBytesReadStored(t *testing.T) {
 	stats, _ := idx.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ := stats["num_bytes_read_at_query_time"].(uint64)
 
-	expectedBytesRead := uint64(12374)
+	expectedBytesRead := uint64(13604) // 12374 + the field lengths section in each field's section table
 	if supportForVectorSearch {
 		expectedBytesRead = 12784
 	}
@@ -849,7 +849,7 @@ func TestBytesReadStored(t *testing.T) {
 	stats, _ = idx1.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ = stats["num_bytes_read_at_query_time"].(uint64)
 
-	expectedBytesRead = uint64(3622)
+	expectedBytesRead = uint64(4852) // 3622 + the field lengths section in each field's section table
 	if supportForVectorSearch {
 		expectedBytesRead = 4032
 	}
