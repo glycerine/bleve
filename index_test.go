@@ -582,7 +582,9 @@ func TestBytesRead(t *testing.T) {
 	typeFieldMapping.Store = false
 	documentMapping.AddFieldMappingsAt("type", typeFieldMapping)
 
-	idx, err := NewUsing(tmpIndexPath, indexMapping, Config.DefaultIndexType, Config.DefaultMemKVStore, nil)
+	// the expected byte counts below are those of v17 segments
+	idx, err := NewUsing(tmpIndexPath, indexMapping, Config.DefaultIndexType, Config.DefaultMemKVStore,
+		map[string]interface{}{"forceSegmentType": "zap", "forceSegmentVersion": 17})
 	if err != nil {
 		t.Fatal(err)
 	}

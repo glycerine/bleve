@@ -82,7 +82,10 @@ var defaultSegmentPlugin SegmentPlugin
 
 func init() {
 	ResetSegmentPlugins()
-	RegisterSegmentPlugin(&zapv17.ZapPlugin{}, true)
+	// new indexes: v17 with delta-encoded term locations; an existing
+	// index keeps the plugin version recorded in its metadata
+	RegisterSegmentPlugin(zapv17.NewDeltaLocsPlugin(), true)
+	RegisterSegmentPlugin(&zapv17.ZapPlugin{}, false)
 	RegisterSegmentPlugin(&zapv16.ZapPlugin{}, false)
 	RegisterSegmentPlugin(&zapv15.ZapPlugin{}, false)
 	RegisterSegmentPlugin(&zapv14.ZapPlugin{}, false)
