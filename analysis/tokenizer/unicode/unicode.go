@@ -124,8 +124,15 @@ func (rt *UnicodeTokenizer) TokenizeInto(input []byte, slab []analysis.Token, ts
 		end := start + len(segmentBytes)
 		if segmenter.Type() != segment.None {
 			if n == len(slab) {
-				// a new slab: the tokens made so far stay where they are
-				slab = make([]analysis.Token, max(2*len(slab), 1024))
+				// a new slab, for about the tokens of all of input at
+				// the density seen so far (and so for the next input of
+				// this size too): the tokens made so far stay where
+				// they are
+				guess := 1024
+				if k := len(ts); k > 0 {
+					guess = int(int64(len(input)) * int64(k) / int64(max(start, 1)) * 9 / 8)
+				}
+				slab = make([]analysis.Token, max(guess, 2*len(slab), 1024))
 				n = 0
 			}
 			token := &slab[n]
