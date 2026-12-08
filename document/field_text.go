@@ -48,34 +48,56 @@ type TextField struct {
 	length            int
 	frequencies       index.TokenFrequencies
 
-	// packLocs: a field analyzed in chunks keeps its term locations
-	// packed (in fb), not as TokenLocations (see PackLocations)
+	// packLocs: the field keeps its terms and their locations packed
+	// (in packed), not as TokenFreqs with TokenLocations (see
+	// PackLocations); frequencies is then made only if asked for
 	packLocs bool
-	fb       *analysis.TokenFrequencyBuilder
+	packed   *analysis.PackedTerms
 
 	// readOnly: value is a string's bytes, never to be changed
 	readOnly bool
 }
 
-// PackLocations asks that the field, if large enough to be analyzed in
-// chunks, keep its term locations packed: its TokenFreqs then have no
-// Locations, and VisitPackedLocations gives them. Only an index whose
+// PackLocations asks that the field, when its analyzer allows it, keep
+// its terms and their locations packed (analysis.PackedTerms): its
+// TokenFreqs then have no Locations, VisitPackedTerms gives the terms
+// and VisitPackedLocations a term's locations. Only an index whose
 // segments read packed locations (zapx's) asks for this.
 func (t *TextField) PackLocations() { t.packLocs = true }
 
 // HasPackedLocations reports whether the field's term locations are
 // packed (see PackLocations).
-func (t *TextField) HasPackedLocations() bool { return t.fb != nil && t.fb.IsPacked() }
+func (t *TextField) HasPackedLocations() bool { return t.packed != nil }
+
+// PackedTermCount is the number of the field's packed terms.
+func (t *TextField) PackedTermCount() int {
+	if t.packed == nil {
+		return 0
+	}
+	return t.packed.Count
+}
+
+// VisitPackedTerms calls fn with each packed term: its frequency, and
+// its n locations, packed as analysis.PackedLocs describes, in field ""
+// (this field) at arrayPositions. The slices are the field's own.
+func (t *TextField) VisitPackedTerms(fn func(term []byte, freq int, field string, arrayPositions []uint64, n int, packed []byte)) {
+	if t.packed == nil {
+		return
+	}
+	t.packed.Visit(func(term []byte, freq, n int, packed []byte) {
+		fn(term, freq, "", t.arrayPositions, n, packed)
+	})
+}
 
 // VisitPackedLocations calls fn with term's packed locations, if the
 // field has any: field is "" (this field), and packed holds n locations
 // as analysis.PackedLocs describes.
 func (t *TextField) VisitPackedLocations(term string, fn func(field string, arrayPositions []uint64, n int, packed []byte)) {
-	if t.fb == nil {
+	if t.packed == nil {
 		return
 	}
-	if pl := t.fb.Packed(term); pl != nil {
-		fn("", t.arrayPositions, pl.N, pl.Bytes)
+	if _, n, packed, ok := t.packed.Lookup(term); ok {
+		fn("", t.arrayPositions, n, packed)
 	}
 }
 
@@ -92,10 +114,10 @@ func (t *TextField) Size() int {
 }
 
 func (t *TextField) packedSize() int {
-	if t.fb == nil {
+	if t.packed == nil {
 		return 0
 	}
-	return t.fb.PackedSize()
+	return cap(t.packed.Bytes)
 }
 
 func (t *TextField) Name() string {
@@ -119,6 +141,9 @@ func (t *TextField) AnalyzedLength() int {
 }
 
 func (t *TextField) AnalyzedTokenFrequencies() index.TokenFrequencies {
+	if t.frequencies == nil && t.packed != nil {
+		t.frequencies = t.packed.Frequencies()
+	}
 	return t.frequencies
 }
 
@@ -144,10 +169,10 @@ func (t *TextField) Analyze() {
 			// a chunk at a time, copied if the value is to be kept
 			analysis.AnalyzeInChunks(da, bytesToAnalyze, AnalyzeChunkBytes, keep, fb.Add)
 			t.length = fb.Len()
-			t.frequencies = fb.Frequencies()
 			if fb.IsPacked() {
-				fb.Compact()
-				t.fb = fb
+				t.packed = fb.PackedTerms()
+			} else {
+				t.frequencies = fb.Frequencies()
 			}
 			return
 		}

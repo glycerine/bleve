@@ -98,14 +98,18 @@ func chunkEnd(input []byte, start, size int) int {
 // tokenBuf: Tokens, and a stream of pointers to them, kept for the next
 // field AnalyzeInChunks tokenizes.
 type tokenBuf struct {
-	slab []Token
-	ts   TokenStream
+	slab    []Token
+	ts      TokenStream
+	scratch []byte // chunks copied (copyChunks)
 }
 
 var tokenBufPool = sync.Pool{New: func() any { return new(tokenBuf) }}
 
 // maxPooledTokens: a slab larger than this is left to the collector.
 const maxPooledTokens = 1 << 16
+
+// maxPooledScratch: a chunk copy larger than this is not kept.
+const maxPooledScratch = 2 << 20
 
 // AnalyzeInChunks analyzes input with a (which must be Chunkable) in
 // chunks of about size bytes, passing each chunk's tokens to fn with
@@ -123,7 +127,7 @@ func AnalyzeInChunks(a *DefaultAnalyzer, input []byte, size int, copyChunks bool
 	var ts TokenStream
 	if reuse {
 		tb := tokenBufPool.Get().(*tokenBuf)
-		slab, ts = tb.slab, tb.ts
+		slab, ts, scratch = tb.slab, tb.ts, tb.scratch
 		defer func() {
 			if len(slab) <= maxPooledTokens {
 				// the Tokens kept, at their full length (a TokenizerInto
@@ -131,6 +135,11 @@ func AnalyzeInChunks(a *DefaultAnalyzer, input []byte, size int, copyChunks bool
 				clear(slab)
 				clear(ts[:cap(ts)])
 				tb.slab, tb.ts = slab, ts[:0]
+				if cap(scratch) <= maxPooledScratch {
+					tb.scratch = scratch[:0]
+				} else {
+					tb.scratch = nil
+				}
 				tokenBufPool.Put(tb)
 			}
 		}()

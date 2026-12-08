@@ -52,6 +52,13 @@ type TokenFrequencyBuilder struct {
 
 	// arena: what packing reuses
 	arena packArena
+
+	// isPacked: the locations are packed, a small field's from a
+	// record of each token (small), a large one's as they come (packed)
+	isPacked bool
+	small    *smallPack
+	// out: the packed terms, once Finish has made them
+	out *PackedTerms
 }
 
 // packArena is what a builder's packing reuses: the scratch a block is
@@ -186,16 +193,23 @@ func VisitPackedLocs(b []byte, n int, fn func(pos, start, end int)) {
 // the term locations packed (see Packed) rather than in the
 // TokenFreqs.
 func NewPackedTokenFrequencyBuilder(arrayPositions []uint64, options index.FieldIndexingOptions, tokens int) *TokenFrequencyBuilder {
-	b := NewTokenFrequencyBuilder(arrayPositions, options, tokens)
-	if options.IncludeTermVectors() {
-		b.packed = make(map[string]*packedTerm, min(tokens, maxFreqMapHint))
+	if !options.IncludeTermVectors() {
+		return NewTokenFrequencyBuilder(arrayPositions, options, tokens)
 	}
-	return b
+	// its maps (a large field) or pooled state (a small one) come with
+	// the first Add, by the field's size (SetInputLen)
+	return &TokenFrequencyBuilder{arrayPositions: arrayPositions, options: options, isPacked: true}
 }
 
 // Packed returns the packed locations of term, or nil when the builder
 // does not pack them or term has none.
 func (b *TokenFrequencyBuilder) Packed(term string) *PackedLocs {
+	if b.out != nil {
+		if _, n, packed, ok := b.out.Lookup(term); ok {
+			return &PackedLocs{N: n, Bytes: packed}
+		}
+		return nil
+	}
 	if pt := b.packed[term]; pt != nil {
 		return &pt.locs
 	}
@@ -203,10 +217,13 @@ func (b *TokenFrequencyBuilder) Packed(term string) *PackedLocs {
 }
 
 // IsPacked reports whether the builder packs the term locations.
-func (b *TokenFrequencyBuilder) IsPacked() bool { return b.packed != nil }
+func (b *TokenFrequencyBuilder) IsPacked() bool { return b.isPacked }
 
 // PackedSize is the memory the packed locations take.
 func (b *TokenFrequencyBuilder) PackedSize() int {
+	if b.out != nil {
+		return cap(b.out.Bytes)
+	}
 	n := 0
 	for k, pt := range b.packed {
 		n += len(k) + cap(pt.locs.Bytes) + 128
@@ -228,12 +245,33 @@ func NewTokenFrequencyBuilder(arrayPositions []uint64, options index.FieldIndexi
 // Len is the number of tokens added.
 func (b *TokenFrequencyBuilder) Len() int { return b.n }
 
-// Frequencies returns the frequencies of the tokens added.
-func (b *TokenFrequencyBuilder) Frequencies() index.TokenFrequencies { return b.rv }
+// Frequencies returns the frequencies of the tokens added. Packed, they
+// are made from the packed terms, without locations.
+func (b *TokenFrequencyBuilder) Frequencies() index.TokenFrequencies {
+	if b.isPacked {
+		if b.rv == nil {
+			b.rv = b.PackedTerms().Frequencies()
+		}
+		return b.rv
+	}
+	return b.rv
+}
 
 // Add counts tokens. It keeps no reference to the Token structs.
 func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
 	b.n += len(tokens)
+	if b.isPacked && b.packed == nil && b.small == nil {
+		if b.inputLen > 0 && b.inputLen <= smallPackMax {
+			b.small = smallPackPool.Get().(*smallPack)
+		} else {
+			b.packed = make(map[string]*packedTerm, min(b.inputLen/8, maxFreqMapHint))
+			b.rv = make(index.TokenFrequencies, min(b.inputLen/8, maxFreqMapHint))
+		}
+	}
+	if b.small != nil {
+		b.small.add(tokens)
+		return
+	}
 	rv, options, arrayPositions := b.rv, b.options, b.arrayPositions
 	if b.packed != nil {
 		for _, token := range tokens {
@@ -300,27 +338,34 @@ func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
 }
 
 // Compact gives back the spare capacity of the packed locations once
-// the field is analyzed: grown to a projection, they hold more than
-// they use (two thirds spare, for a block-packed term much of it room
-// for the block yet to fill). It copies them all into one allocation of
-// what they use, each term's capped at its length so that a later add
-// reallocates rather than writing over the next term's.
-func (b *TokenFrequencyBuilder) Compact() {
-	b.arena.scratch = nil
-	used, spare := 0, 0
-	for _, pt := range b.packed {
-		used += len(pt.locs.Bytes)
-		spare += cap(pt.locs.Bytes) - len(pt.locs.Bytes)
-	}
-	if spare == 0 {
+// the field is analyzed: it is Finish, which writes them, every term's,
+// into one buffer of their size (PackedTerms).
+func (b *TokenFrequencyBuilder) Compact() { b.Finish() }
+
+// Finish writes the packed terms (PackedTerms) and lets go of what made
+// them; Add must not follow.
+func (b *TokenFrequencyBuilder) Finish() {
+	if !b.isPacked || b.out != nil {
 		return
 	}
-	// all of them, not only the loosest: the same peak (32 MB of
-	// English: 88 MB either way, 90 MB without Compact), and none spare
-	slab := make([]byte, 0, used)
-	for _, pt := range b.packed {
-		at := len(slab)
-		slab = append(slab, pt.locs.Bytes...)
-		pt.locs.Bytes = slab[at:len(slab):len(slab)]
+	freqs := !b.options.SkipFreqNorm()
+	switch {
+	case b.small != nil:
+		b.out = b.small.pack(freqs)
+		b.small.release()
+		b.small = nil
+	default:
+		b.out = packLarge(b.packed, freqs)
 	}
+	b.packed, b.rv = nil, nil
+	b.arena.scratch = nil
+}
+
+// PackedTerms is the packed terms (after Finish), or nil when the
+// builder does not pack them.
+func (b *TokenFrequencyBuilder) PackedTerms() *PackedTerms {
+	if b.isPacked {
+		b.Finish()
+	}
+	return b.out
 }
