@@ -32,6 +32,10 @@ func init() {
 
 const DefaultTextIndexingOptions = index.IndexField | index.DocValues
 
+// AnalyzeChunkBytes: a text field longer than this is analyzed in chunks
+// of about this size, when its analyzer allows it (see Analyze).
+var AnalyzeChunkBytes = 1 << 20
+
 type TextField struct {
 	name              string
 	arrayPositions    []uint64
