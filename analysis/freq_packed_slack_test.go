@@ -11,7 +11,7 @@ import (
 // projected size, hold little memory a location. Varint deltas grown on
 // the heap took 6.4 bytes a location here, a term of about 4 KB taking
 // the next malloc size class (4,125 bytes asked, 4,864 given); carved
-// from shared pages, 5.9; block-packed, they should hold under one.
+// from shared pages, still 6.4; block-packed, 0.7.
 func TestPackedLocsSlack(t *testing.T) {
 	const terms, inputLen = 2000, 16 << 20
 	b := NewPackedTokenFrequencyBuilder(nil, index.IndexField|index.IncludeTermVectors, 0)

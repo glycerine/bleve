@@ -58,7 +58,10 @@ type TokenFrequencyBuilder struct {
 // pages, so that a term's packed locations, grown to their projected
 // size, take that size rather than the next malloc size class (a 4,125
 // byte slice takes 4,864 bytes of heap).
-type packArena struct{ page []byte }
+type packArena struct {
+	page    []byte
+	scratch []byte // for packing a block (PackedLocs.packTail)
+}
 
 const packArenaPage = 1 << 20
 
@@ -71,7 +74,7 @@ func (a *packArena) carve(n int) []byte {
 	}
 	l := len(a.page)
 	a.page = a.page[:l+n]
-	return a.page[l:l:l+n]
+	return a.page[l : l : l+n]
 }
 
 // SetInputLen tells the builder the field's length in bytes, so that
@@ -85,16 +88,24 @@ type packedTerm struct {
 	locs PackedLocs
 }
 
-// PackedLocs is a term's locations in a field, packed: for each in turn
-// the zigzag varint of its position less the previous one's, then of
-// its start less the previous one's (both from 0), then the uvarint of
-// its end less its start. That is 3 to 6 bytes a location, where a
+// PackedLocs is a term's locations in a field, packed as zap's
+// block-packed segments keep them (its VersionBlockLocs), so a segment
+// writes them as they are: the first location as zigzag uvarints of its
+// position, start and length; then blocks of BlockLocs locations, each
+// with a header, bit-packed (see locblock.go); then the locations of a
+// block yet to fill, zigzag uvarints of the position and start less the
+// previous location's and the length less the previous length, with no
+// header yet. About 3 bytes a location in English text, where a
 // TokenLocation and a pointer to it take 72.
 type PackedLocs struct {
 	N     int    // the number of locations
 	Bytes []byte // the locations, packed
 
-	pos, start int // the last location's
+	pos, start int   // the last location's
+	length     int32 // the last location's
+	tailLen0   int32 // the length before the block yet to fill
+	tailStart  int32 // where in Bytes the block yet to fill begins
+	packedEnd  int   // the end of the last location before it
 }
 
 // add appends a location. Out of room, the bytes grow to what the term
@@ -102,8 +113,11 @@ type PackedLocs struct {
 // the field (but at most 4 times as much), once a chunk's worth has been
 // seen, rather than double again and again.
 func (p *PackedLocs) add(pos, start, end, inputLen int, arena *packArena) {
-	if cap(p.Bytes)-len(p.Bytes) < 3*binary.MaxVarintLen32 && inputLen > 0 && end > projectAfter {
-		want := int(int64(len(p.Bytes)) * int64(inputLen) / int64(end) * 17 / 16)
+	if cap(p.Bytes)-len(p.Bytes) < 3*binary.MaxVarintLen64 && inputLen > 0 && p.packedEnd > projectAfter {
+		// the rate of the blocks packed so far, and room for a block
+		// yet to pack
+		want := int(int64(p.tailStart)*int64(inputLen)/int64(p.packedEnd)*17/16) +
+			2*(len(p.Bytes)-int(p.tailStart)) + 3*binary.MaxVarintLen64
 		switch {
 		case want > 4*cap(p.Bytes):
 			// still far off: grow on the heap, where it can be freed
@@ -115,31 +129,77 @@ func (p *PackedLocs) add(pos, start, end, inputLen int, arena *packArena) {
 			p.Bytes = slices.Grow(p.Bytes, want-len(p.Bytes))
 		}
 	}
-	p.Bytes = binary.AppendVarint(p.Bytes, int64(pos-p.pos))
-	p.Bytes = binary.AppendVarint(p.Bytes, int64(start-p.start))
-	p.Bytes = binary.AppendUvarint(p.Bytes, uint64(end-start))
-	p.pos, p.start = pos, start
+	l := int32(end - start)
+	if p.N == 0 {
+		p.Bytes = binary.AppendUvarint(p.Bytes, zigzag(int64(pos)))
+		p.Bytes = binary.AppendUvarint(p.Bytes, zigzag(int64(start)))
+		p.Bytes = binary.AppendUvarint(p.Bytes, zigzag(int64(l)))
+		p.tailStart, p.tailLen0 = int32(len(p.Bytes)), l
+	} else {
+		p.Bytes = binary.AppendUvarint(p.Bytes, zigzag(int64(pos-p.pos)))
+		p.Bytes = binary.AppendUvarint(p.Bytes, zigzag(int64(start-p.start)))
+		p.Bytes = binary.AppendUvarint(p.Bytes, zigzag(int64(l-p.length)))
+	}
+	p.pos, p.start, p.length = pos, start, l
 	p.N++
+	if p.N > 1 && (p.N-1)%BlockLocs == 0 {
+		p.packTail(arena)
+	}
+}
+
+// packTail turns the block just filled into a block with its header,
+// bit-packed unless that is larger.
+func (p *PackedLocs) packTail(arena *packArena) {
+	var dp, ds, ln [BlockLocs]int64
+	tail := p.Bytes[p.tailStart:]
+	pl := int64(p.tailLen0)
+	for i := range BlockLocs {
+		var v [3]uint64
+		for k := range v {
+			x, n := binary.Uvarint(tail)
+			v[k], tail = x, tail[n:]
+		}
+		dp[i], ds[i] = unzigzag(v[0]), unzigzag(v[1])
+		pl += unzigzag(v[2])
+		ln[i] = pl
+	}
+	var scratch []byte
+	if arena != nil {
+		scratch = arena.scratch[:0]
+	}
+	packed := AppendLocBlock(scratch, dp[:], ds[:], ln[:], int64(p.tailLen0), true)
+	if arena != nil {
+		arena.scratch = packed
+	}
+	unpacked := len(p.Bytes) - int(p.tailStart) + 2
+	if len(packed) < unpacked {
+		p.Bytes = append(p.Bytes[:p.tailStart], packed...)
+	} else {
+		// with its header in front
+		hdr := binary.AppendUvarint(nil, uint64(BlockLocs)<<1)
+		p.Bytes = slices.Insert(p.Bytes, int(p.tailStart), hdr...)
+	}
+	p.tailStart, p.tailLen0 = int32(len(p.Bytes)), p.length
+	p.packedEnd = p.start + int(p.length)
 }
 
 // projectAfter: how far into a field a term's rate is taken to hold for
 // the rest of it (PackedLocs.add).
 const projectAfter = 1 << 20
 
-// VisitPackedLocs calls fn with each of the n locations packed in b.
+// VisitPackedLocs calls fn with each of the n locations packed in b (as
+// PackedLocs packs them).
 func VisitPackedLocs(b []byte, n int, fn func(pos, start, end int)) {
-	pos, start := 0, 0
-	for range n {
-		dp, k := binary.Varint(b)
-		b = b[k:]
-		ds, k := binary.Varint(b)
-		b = b[k:]
-		l, k := binary.Uvarint(b)
-		b = b[k:]
-		pos += int(dp)
-		start += int(ds)
-		fn(pos, start, start+int(l))
+	if n == 0 {
+		return
 	}
+	r := locBlockReader{b: b}
+	r.first(fn)
+	for range (n - 1) / BlockLocs {
+		h := r.uv()
+		r.block(int(h>>1), h&1 == 1, fn)
+	}
+	r.block((n-1)%BlockLocs, false, fn)
 }
 
 // NewPackedTokenFrequencyBuilder is NewTokenFrequencyBuilder, but keeps
