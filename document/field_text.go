@@ -143,6 +143,7 @@ func (t *TextField) Analyze() {
 			t.length = fb.Len()
 			t.frequencies = fb.Frequencies()
 			if fb.IsPacked() {
+				fb.Compact()
 				t.fb = fb
 			}
 			return

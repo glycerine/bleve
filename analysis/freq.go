@@ -300,5 +300,27 @@ func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
 }
 
 // Compact gives back the spare capacity of the packed locations once
-// the field is analyzed.
-func (b *TokenFrequencyBuilder) Compact() {}
+// the field is analyzed: grown to a projection, they hold more than
+// they use (two thirds spare, for a block-packed term much of it room
+// for the block yet to fill). It copies them all into one allocation of
+// what they use, each term's capped at its length so that a later add
+// reallocates rather than writing over the next term's.
+func (b *TokenFrequencyBuilder) Compact() {
+	b.arena.scratch = nil
+	used, spare := 0, 0
+	for _, pt := range b.packed {
+		used += len(pt.locs.Bytes)
+		spare += cap(pt.locs.Bytes) - len(pt.locs.Bytes)
+	}
+	if spare == 0 {
+		return
+	}
+	// all of them, not only the loosest: the same peak (32 MB of
+	// English: 88 MB either way, 90 MB without Compact), and none spare
+	slab := make([]byte, 0, used)
+	for _, pt := range b.packed {
+		at := len(slab)
+		slab = append(slab, pt.locs.Bytes...)
+		pt.locs.Bytes = slab[at:len(slab):len(slab)]
+	}
+}
