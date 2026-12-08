@@ -44,5 +44,3 @@ require (
 	golang.org/x/net v0.55.0 // indirect
 	golang.org/x/sys v0.45.0 // indirect
 )
-
-replace github.com/blevesearch/zapx/v17 => /home/jaten/go/src/github.com/glycerine/zapx
