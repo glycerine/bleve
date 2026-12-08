@@ -17,7 +17,7 @@ package search
 import (
 	"context"
 
-	"github.com/glycerine/geo/s2"
+	"github.com/blevesearch/geo/s2"
 )
 
 func MergeLocations(locations []FieldTermLocationMap) FieldTermLocationMap {

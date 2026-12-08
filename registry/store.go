@@ -17,7 +17,7 @@ package registry
 import (
 	"fmt"
 
-	store "github.com/glycerine/upsidedown_store_api"
+	store "github.com/blevesearch/upsidedown_store_api"
 )
 
 func RegisterKVStore(name string, constructor KVStoreConstructor) error {

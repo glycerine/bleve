@@ -16,7 +16,7 @@ package null
 
 import (
 	"github.com/glycerine/bleve/v2/registry"
-	store "github.com/glycerine/upsidedown_store_api"
+	store "github.com/blevesearch/upsidedown_store_api"
 )
 
 const Name = "null"

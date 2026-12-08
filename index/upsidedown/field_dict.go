@@ -17,8 +17,8 @@ package upsidedown
 import (
 	"fmt"
 
-	index "github.com/glycerine/bleve_index_api"
-	store "github.com/glycerine/upsidedown_store_api"
+	index "github.com/blevesearch/bleve_index_api"
+	store "github.com/blevesearch/upsidedown_store_api"
 )
 
 type UpsideDownCouchFieldDict struct {

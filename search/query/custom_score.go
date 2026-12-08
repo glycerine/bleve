@@ -22,7 +22,7 @@ import (
 	"github.com/glycerine/bleve/v2/mapping"
 	"github.com/glycerine/bleve/v2/search"
 	"github.com/glycerine/bleve/v2/search/searcher"
-	index "github.com/glycerine/bleve_index_api"
+	index "github.com/blevesearch/bleve_index_api"
 )
 
 // CustomScoreQuery wraps a child query and re-scores its candidate matches via

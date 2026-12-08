@@ -20,7 +20,7 @@ import (
 
 	"github.com/glycerine/bleve/v2/document"
 	"github.com/glycerine/bleve/v2/index/upsidedown/store/boltdb"
-	index "github.com/glycerine/bleve_index_api"
+	index "github.com/blevesearch/bleve_index_api"
 )
 
 func TestIndexFieldDict(t *testing.T) {

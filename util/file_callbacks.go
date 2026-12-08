@@ -17,7 +17,7 @@ package util
 import (
 	"fmt"
 
-	index "github.com/glycerine/bleve_index_api"
+	index "github.com/blevesearch/bleve_index_api"
 )
 
 // This file provides a mechanism for users of bleve to provide callbacks

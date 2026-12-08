@@ -18,7 +18,7 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/glycerine/geo/s2"
+	"github.com/blevesearch/geo/s2"
 )
 
 func TestBinarySearchLeftmostGreaterOrEqual(t *testing.T) {

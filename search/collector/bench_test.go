@@ -21,7 +21,7 @@ import (
 	"testing"
 
 	"github.com/glycerine/bleve/v2/search"
-	index "github.com/glycerine/bleve_index_api"
+	index "github.com/blevesearch/bleve_index_api"
 )
 
 type createCollector func() search.Collector

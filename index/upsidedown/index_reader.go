@@ -19,8 +19,8 @@ import (
 	"reflect"
 
 	"github.com/glycerine/bleve/v2/document"
-	index "github.com/glycerine/bleve_index_api"
-	store "github.com/glycerine/upsidedown_store_api"
+	index "github.com/blevesearch/bleve_index_api"
+	store "github.com/blevesearch/upsidedown_store_api"
 )
 
 var reflectStaticSizeIndexReader int

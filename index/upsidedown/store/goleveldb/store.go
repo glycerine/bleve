@@ -23,7 +23,7 @@ import (
 	"github.com/glycerine/goleveldb/leveldb"
 	"github.com/glycerine/goleveldb/leveldb/opt"
 	"github.com/glycerine/goleveldb/leveldb/util"
-	store "github.com/glycerine/upsidedown_store_api"
+	store "github.com/blevesearch/upsidedown_store_api"
 )
 
 const (

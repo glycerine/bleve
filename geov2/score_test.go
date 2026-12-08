@@ -17,7 +17,7 @@ package geov2
 import (
 	"testing"
 
-	"github.com/glycerine/geo/s2"
+	"github.com/blevesearch/geo/s2"
 )
 
 func TestPow4(t *testing.T) {

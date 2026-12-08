@@ -17,8 +17,8 @@ package scorch
 import (
 	"container/heap"
 
-	index "github.com/glycerine/bleve_index_api"
-	segment "github.com/glycerine/scorch_segment_api/v2"
+	index "github.com/blevesearch/bleve_index_api"
+	segment "github.com/blevesearch/scorch_segment_api/v2"
 )
 
 // termDictionaryOmitCount is an optional interface a segment's TermDictionary

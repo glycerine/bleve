@@ -20,9 +20,9 @@ import (
 
 	"github.com/glycerine/bleve/v2/geo"
 	"github.com/glycerine/bleve/v2/search"
-	index "github.com/glycerine/bleve_index_api"
-	"github.com/glycerine/geo/geojson"
-	"github.com/glycerine/geo/s2"
+	index "github.com/blevesearch/bleve_index_api"
+	"github.com/blevesearch/geo/geojson"
+	"github.com/blevesearch/geo/s2"
 )
 
 func NewGeoShapeSearcher(ctx context.Context, indexReader index.IndexReader, shape index.GeoJSON,

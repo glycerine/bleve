@@ -18,7 +18,7 @@ import (
 	"fmt"
 
 	"github.com/glycerine/goleveldb/leveldb"
-	store "github.com/glycerine/upsidedown_store_api"
+	store "github.com/blevesearch/upsidedown_store_api"
 )
 
 type Writer struct {

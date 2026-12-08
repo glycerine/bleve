@@ -16,7 +16,7 @@ package moss
 
 import (
 	"github.com/glycerine/bleve/v2/util"
-	store "github.com/glycerine/upsidedown_store_api"
+	store "github.com/blevesearch/upsidedown_store_api"
 )
 
 type stats struct {

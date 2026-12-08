@@ -25,8 +25,8 @@ import (
 	"github.com/glycerine/bleve/v2/document"
 	"github.com/glycerine/bleve/v2/geo"
 	"github.com/glycerine/bleve/v2/util"
-	index "github.com/glycerine/bleve_index_api"
-	"github.com/glycerine/geo/geojson"
+	index "github.com/blevesearch/bleve_index_api"
+	"github.com/blevesearch/geo/geojson"
 )
 
 // control the default behavior for dynamic fields (those not explicitly mapped)

@@ -27,7 +27,7 @@ import (
 	"github.com/glycerine/bleve/v2/search"
 	"github.com/glycerine/bleve/v2/search/facet"
 	"github.com/glycerine/bleve/v2/search/searcher"
-	index "github.com/glycerine/bleve_index_api"
+	index "github.com/blevesearch/bleve_index_api"
 )
 
 func TestTop10Scores(t *testing.T) {

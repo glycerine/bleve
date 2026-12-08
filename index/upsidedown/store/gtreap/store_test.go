@@ -17,8 +17,8 @@ package gtreap
 import (
 	"testing"
 
-	store "github.com/glycerine/upsidedown_store_api"
-	"github.com/glycerine/upsidedown_store_api/test"
+	store "github.com/blevesearch/upsidedown_store_api"
+	"github.com/blevesearch/upsidedown_store_api/test"
 )
 
 func open(t *testing.T, mo store.MergeOperator) store.KVStore {

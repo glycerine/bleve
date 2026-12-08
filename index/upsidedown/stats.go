@@ -18,7 +18,7 @@ import (
 	"sync/atomic"
 
 	"github.com/glycerine/bleve/v2/util"
-	"github.com/glycerine/upsidedown_store_api"
+	"github.com/blevesearch/upsidedown_store_api"
 )
 
 type indexStat struct {

@@ -14,7 +14,7 @@
 
 package geov2
 
-import "github.com/glycerine/geo/s2"
+import "github.com/blevesearch/geo/s2"
 
 // getCellSearchBounds takes a raw uint64 S2 cell ID and returns the
 // minimum and maximum uint64 values defining its absolute spatial range.

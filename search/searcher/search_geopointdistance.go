@@ -20,7 +20,7 @@ import (
 	"github.com/glycerine/bleve/v2/geo"
 	"github.com/glycerine/bleve/v2/numeric"
 	"github.com/glycerine/bleve/v2/search"
-	index "github.com/glycerine/bleve_index_api"
+	index "github.com/blevesearch/bleve_index_api"
 )
 
 func NewGeoPointDistanceSearcher(ctx context.Context, indexReader index.IndexReader, centerLon,

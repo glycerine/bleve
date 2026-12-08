@@ -24,7 +24,7 @@ import (
 	"github.com/glycerine/bleve/v2/index/scorch"
 	"github.com/glycerine/bleve/v2/index/upsidedown/store/gtreap"
 	"github.com/glycerine/bleve/v2/search"
-	index "github.com/glycerine/bleve_index_api"
+	index "github.com/blevesearch/bleve_index_api"
 )
 
 func TestGeoJsonLinestringIntersectsQuery(t *testing.T) {

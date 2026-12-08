@@ -21,7 +21,7 @@ import (
 	"fmt"
 	"math/rand"
 
-	"github.com/glycerine/upsidedown_store_api"
+	"github.com/blevesearch/upsidedown_store_api"
 )
 
 type Writer struct {

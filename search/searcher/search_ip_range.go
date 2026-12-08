@@ -19,7 +19,7 @@ import (
 	"net"
 
 	"github.com/glycerine/bleve/v2/search"
-	index "github.com/glycerine/bleve_index_api"
+	index "github.com/blevesearch/bleve_index_api"
 )
 
 // netLimits returns the lo and hi bounds inside the network.

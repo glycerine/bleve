@@ -3,7 +3,7 @@ package scorch
 import (
 	"testing"
 
-	"github.com/glycerine/vellum"
+	"github.com/blevesearch/vellum"
 )
 
 func TestIndexSnapshot_getLevAutomaton(t *testing.T) {

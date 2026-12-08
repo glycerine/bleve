@@ -14,7 +14,7 @@
 
 package geov2
 
-import segment "github.com/glycerine/scorch_segment_api/v2"
+import segment "github.com/blevesearch/scorch_segment_api/v2"
 
 type queryEvaluator struct {
 	queryInnerCells []uint64

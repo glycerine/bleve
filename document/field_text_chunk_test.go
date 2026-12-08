@@ -14,7 +14,7 @@ import (
 	"github.com/glycerine/bleve/v2/analysis/analyzer/standard"
 	"github.com/glycerine/bleve/v2/analysis/lang/en"
 	"github.com/glycerine/bleve/v2/registry"
-	index "github.com/glycerine/bleve_index_api"
+	index "github.com/blevesearch/bleve_index_api"
 )
 
 // chunkTestText mixes words, stop words, possessives, numbers, punctuation,

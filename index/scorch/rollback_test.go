@@ -26,8 +26,8 @@ import (
 
 	"github.com/glycerine/bleve/v2/document"
 	"github.com/glycerine/bleve/v2/util"
-	index "github.com/glycerine/bleve_index_api"
-	segment "github.com/glycerine/scorch_segment_api/v2"
+	index "github.com/blevesearch/bleve_index_api"
+	segment "github.com/blevesearch/scorch_segment_api/v2"
 )
 
 func TestIndexRollback(t *testing.T) {

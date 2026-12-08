@@ -15,7 +15,7 @@
 package document
 
 import (
-	index "github.com/glycerine/bleve_index_api"
+	index "github.com/blevesearch/bleve_index_api"
 )
 
 type Field interface {

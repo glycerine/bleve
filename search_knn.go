@@ -28,7 +28,7 @@ import (
 	"github.com/glycerine/bleve/v2/search/collector"
 	"github.com/glycerine/bleve/v2/search/query"
 	"github.com/glycerine/bleve/v2/util"
-	index "github.com/glycerine/bleve_index_api"
+	index "github.com/blevesearch/bleve_index_api"
 )
 
 const supportForVectorSearch = true

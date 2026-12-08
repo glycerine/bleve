@@ -19,15 +19,15 @@ import (
 
 	"github.com/RoaringBitmap/roaring/v2"
 	"github.com/glycerine/bleve/v2/geo"
-	index "github.com/glycerine/bleve_index_api"
-	segment "github.com/glycerine/scorch_segment_api/v2"
+	index "github.com/blevesearch/bleve_index_api"
+	segment "github.com/blevesearch/scorch_segment_api/v2"
 
-	zapv11 "github.com/glycerine/zapx/v11"
-	zapv12 "github.com/glycerine/zapx/v12"
-	zapv13 "github.com/glycerine/zapx/v13"
-	zapv14 "github.com/glycerine/zapx/v14"
-	zapv15 "github.com/glycerine/zapx/v15"
-	zapv16 "github.com/glycerine/zapx/v16"
+	zapv11 "github.com/blevesearch/zapx/v11"
+	zapv12 "github.com/blevesearch/zapx/v12"
+	zapv13 "github.com/blevesearch/zapx/v13"
+	zapv14 "github.com/blevesearch/zapx/v14"
+	zapv15 "github.com/blevesearch/zapx/v15"
+	zapv16 "github.com/blevesearch/zapx/v16"
 	zapv17 "github.com/glycerine/zapx/v17"
 )
 

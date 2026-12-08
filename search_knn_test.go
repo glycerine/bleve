@@ -39,7 +39,7 @@ import (
 	"github.com/glycerine/bleve/v2/mapping"
 	"github.com/glycerine/bleve/v2/search"
 	"github.com/glycerine/bleve/v2/search/query"
-	index "github.com/glycerine/bleve_index_api"
+	index "github.com/blevesearch/bleve_index_api"
 )
 
 const testInputCompressedFile = "test/knn/knn_dataset_queries.zip"

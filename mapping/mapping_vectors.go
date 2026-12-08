@@ -22,10 +22,10 @@ import (
 	"reflect"
 	"slices"
 
+	index "github.com/blevesearch/bleve_index_api"
+	faiss "github.com/blevesearch/go-faiss"
 	"github.com/glycerine/bleve/v2/document"
 	"github.com/glycerine/bleve/v2/util"
-	index "github.com/glycerine/bleve_index_api"
-	faiss "github.com/glycerine/go-faiss"
 )
 
 // Min and Max allowed dimensions for a vector field;
