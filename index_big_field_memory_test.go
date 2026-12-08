@@ -82,12 +82,12 @@ func TestIndexBigFieldMemory(t *testing.T) {
 	// and the segment (1.5x, both fields' locations), made room for at
 	// once rather than doubled into, plus garbage the collector has yet
 	// to free. Before packing: 19x, and 41x allocated.
-	if peak > 5*n {
-		t.Fatalf("indexing a %d MB field grew the heap by %d MB (%.1fx), want at most 5x",
+	if peak > 33*n/10 {
+		t.Fatalf("indexing a %d MB field grew the heap by %d MB (%.1fx), want at most 3.3x",
 			n>>20, peak>>20, float64(peak)/float64(n))
 	}
-	if alloc > 7*uint64(n) {
-		t.Fatalf("indexing a %d MB field allocated %d MB (%.1fx), want at most 7x",
+	if alloc > 4*uint64(n) {
+		t.Fatalf("indexing a %d MB field allocated %d MB (%.1fx), want at most 4x",
 			n>>20, alloc>>20, float64(alloc)/float64(n))
 	}
 }
