@@ -26,7 +26,7 @@ require (
 	github.com/blevesearch/zapx/v15 v15.4.3
 	github.com/blevesearch/zapx/v16 v16.3.4
 	github.com/couchbase/moss v0.2.0
-	github.com/glycerine/zapx/v17 v17.2.6-jea
+	github.com/glycerine/zapx/v17 v17.2.6-jea-01
 	github.com/spf13/cobra v1.10.2
 	go.etcd.io/bbolt v1.4.0
 	golang.org/x/text v0.37.0
@@ -44,3 +44,5 @@ require (
 	golang.org/x/net v0.55.0 // indirect
 	golang.org/x/sys v0.45.0 // indirect
 )
+
+
