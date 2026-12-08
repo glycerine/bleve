@@ -65,8 +65,9 @@ type TextField struct {
 // segments read packed locations (zapx's) asks for this.
 func (t *TextField) PackLocations() { t.packLocs = true }
 
-// HasPackedLocations reports whether the field's term locations are
-// packed (see PackLocations).
+// HasPackedLocations reports whether the field's terms are packed (see
+// PackLocations), with their locations if the field has term vectors:
+// VisitPackedLocations then gives none.
 func (t *TextField) HasPackedLocations() bool { return t.packed != nil }
 
 // PackedTermCount is the number of the field's packed terms.
@@ -96,7 +97,7 @@ func (t *TextField) VisitPackedLocations(term string, fn func(field string, arra
 	if t.packed == nil {
 		return
 	}
-	if _, n, packed, ok := t.packed.Lookup(term); ok {
+	if _, n, packed, ok := t.packed.Lookup(term); ok && n > 0 {
 		fn("", t.arrayPositions, n, packed)
 	}
 }

@@ -96,6 +96,7 @@ type smallPack struct {
 	starts []int32
 	out    []byte
 	locs   PackedLocs
+	noLocs bool // terms and frequencies only: no token is recorded
 }
 
 type smallTerm struct {
@@ -126,13 +127,31 @@ func (s *smallPack) add(tokens TokenStream) {
 			s.terms = append(s.terms, smallTerm{name: k})
 		}
 		s.terms[id].n++
-		s.toks = append(s.toks, smallTok{id, int32(t.Position), int32(t.Start), int32(t.End)})
+		if !s.noLocs {
+			s.toks = append(s.toks, smallTok{id, int32(t.Position), int32(t.Start), int32(t.End)})
+		}
 	}
 }
 
 // pack writes the terms as PackedTerms, in one allocation of their size.
 func (s *smallPack) pack(freqs bool) *PackedTerms {
 	nt := len(s.terms)
+	if s.noLocs {
+		out := s.out[:0]
+		for _, t := range s.terms {
+			f := 0
+			if freqs {
+				f = int(t.n)
+			}
+			out = binary.AppendUvarint(out, uint64(len(t.name)))
+			out = append(out, t.name...)
+			out = binary.AppendUvarint(out, uint64(f))
+			out = binary.AppendUvarint(out, 0) // no locations
+			out = binary.AppendUvarint(out, 0)
+		}
+		s.out = out
+		return &PackedTerms{Count: nt, Bytes: append([]byte(nil), out...)}
+	}
 	// the tokens by term, in the order added (so by position)
 	s.starts = resize32(s.starts, nt+1)
 	s.starts[0] = 0

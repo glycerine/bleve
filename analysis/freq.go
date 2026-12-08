@@ -56,7 +56,10 @@ type TokenFrequencyBuilder struct {
 	// isPacked: the locations are packed, a small field's from a
 	// record of each token (small), a large one's as they come (packed)
 	isPacked bool
-	small    *smallPack
+	// noLocs: packed, but the field has no term vectors: its terms and
+	// frequencies are packed, without locations
+	noLocs bool
+	small  *smallPack
 	// out: the packed terms, once Finish has made them
 	out *PackedTerms
 }
@@ -190,15 +193,13 @@ func VisitPackedLocs(b []byte, n int, fn func(pos, start, end int)) {
 }
 
 // NewPackedTokenFrequencyBuilder is NewTokenFrequencyBuilder, but keeps
-// the term locations packed (see Packed) rather than in the
-// TokenFreqs.
+// the terms packed (PackedTerms), with their locations (see Packed)
+// when the field has term vectors, rather than in TokenFreqs.
 func NewPackedTokenFrequencyBuilder(arrayPositions []uint64, options index.FieldIndexingOptions, tokens int) *TokenFrequencyBuilder {
-	if !options.IncludeTermVectors() {
-		return NewTokenFrequencyBuilder(arrayPositions, options, tokens)
-	}
 	// its maps (a large field) or pooled state (a small one) come with
 	// the first Add, by the field's size (SetInputLen)
-	return &TokenFrequencyBuilder{arrayPositions: arrayPositions, options: options, isPacked: true}
+	return &TokenFrequencyBuilder{arrayPositions: arrayPositions, options: options, isPacked: true,
+		noLocs: !options.IncludeTermVectors()}
 }
 
 // Packed returns the packed locations of term, or nil when the builder
@@ -263,6 +264,7 @@ func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
 	if b.isPacked && b.packed == nil && b.small == nil {
 		if b.inputLen > 0 && b.inputLen <= smallPackMax {
 			b.small = smallPackPool.Get().(*smallPack)
+			b.small.noLocs = b.noLocs
 		} else {
 			b.packed = make(map[string]*packedTerm, min(b.inputLen/8, maxFreqMapHint))
 			b.rv = make(index.TokenFrequencies, min(b.inputLen/8, maxFreqMapHint))
@@ -282,7 +284,9 @@ func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
 				b.packed[k] = pt
 				rv[k] = &pt.tf
 			}
-			pt.locs.add(token.Position, token.Start, token.End, b.inputLen, &b.arena)
+			if !b.noLocs {
+				pt.locs.add(token.Position, token.Start, token.End, b.inputLen, &b.arena)
+			}
 			if !options.SkipFreqNorm() {
 				pt.tf.SetFrequency(pt.tf.Frequency() + 1)
 			}
