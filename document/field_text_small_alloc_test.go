@@ -4,8 +4,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/glycerine/bleve/v2/analysis/lang/en"
 	index "github.com/blevesearch/bleve_index_api"
+	"github.com/glycerine/bleve/v2/analysis/lang/en"
 )
 
 // TestSmallFieldPackedAllocs: a small field to be packed (scorch sets

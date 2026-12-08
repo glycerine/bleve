@@ -14,6 +14,8 @@
 
 package analysis
 
+import "sync"
+
 // Chunked analysis lets a very large text field be analyzed a piece at a
 // time, so that its tokens are never all materialized at once (for a 100
 // MB field, tens of millions of Token structs and stemmed terms). It
@@ -93,6 +95,18 @@ func chunkEnd(input []byte, start, size int) int {
 	return len(input)
 }
 
+// tokenBuf: Tokens, and a stream of pointers to them, kept for the next
+// field AnalyzeInChunks tokenizes.
+type tokenBuf struct {
+	slab []Token
+	ts   TokenStream
+}
+
+var tokenBufPool = sync.Pool{New: func() any { return new(tokenBuf) }}
+
+// maxPooledTokens: a slab larger than this is left to the collector.
+const maxPooledTokens = 1 << 16
+
 // AnalyzeInChunks analyzes input with a (which must be Chunkable) in
 // chunks of about size bytes, passing each chunk's tokens to fn with
 // offsets and positions as analyzing the whole input would give them.
@@ -102,10 +116,25 @@ func chunkEnd(input []byte, start, size int) int {
 // bytes either.
 func AnalyzeInChunks(a *DefaultAnalyzer, input []byte, size int, copyChunks bool, fn func(TokenStream)) {
 	var scratch []byte
-	// a tokenizer that can reuses one chunk's Tokens for the next
+	// a tokenizer that can reuses one chunk's Tokens for the next, and
+	// one field's for the next field's (fn keeps no Token)
 	into, reuse := a.Tokenizer.(TokenizerInto)
 	var slab []Token
 	var ts TokenStream
+	if reuse {
+		tb := tokenBufPool.Get().(*tokenBuf)
+		slab, ts = tb.slab, tb.ts
+		defer func() {
+			if len(slab) <= maxPooledTokens {
+				// the Tokens kept, at their full length (a TokenizerInto
+				// fills a slab to its length), but no input
+				clear(slab)
+				clear(ts[:cap(ts)])
+				tb.slab, tb.ts = slab, ts[:0]
+				tokenBufPool.Put(tb)
+			}
+		}()
+	}
 	pos := 0 // positions used by the chunks so far
 	for start := 0; start < len(input); {
 		end := chunkEnd(input, start, size)

@@ -129,7 +129,10 @@ func (t *TextField) Analyze() {
 		// analysis changes what it analyzes (lowercasing in place): a
 		// stored or read-only value is analyzed in a copy
 		keep := t.options.IsStored() || t.readOnly
-		if da, ok := analysis.Chunkable(t.analyzer); ok && len(bytesToAnalyze) > AnalyzeChunkBytes {
+		// a large field, or one whose locations are to be packed: the
+		// packed builder keeps a location in a few bytes, not a
+		// TokenLocation, and chunks reuse their Tokens
+		if da, ok := analysis.Chunkable(t.analyzer); ok && (len(bytesToAnalyze) > AnalyzeChunkBytes || t.packLocs) {
 			// a large field, analyzed a chunk at a time: the same
 			// result, without every token in memory at once
 			newBuilder := analysis.NewTokenFrequencyBuilder
