@@ -1,6 +1,7 @@
 package bleve
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/glycerine/bleve/v2/index/scorch"
@@ -16,9 +17,10 @@ func segVersion(t *testing.T, idx Index) uint32 {
 	return i.(*scorch.Scorch).SegmentVersion()
 }
 
-// New indexes use zap's delta-encoded locations (VersionDeltaLocs); an
-// index made with v17 segments stays v17 when reopened, and is searchable.
-func TestDeltaLocsDefaultSegmentVersion(t *testing.T) {
+// New indexes use zap's block-packed locations (VersionBlockLocs); an
+// index made with v17 or delta-location segments keeps its version when
+// reopened, and is searchable.
+func TestBlockLocsDefaultSegmentVersion(t *testing.T) {
 	dir := t.TempDir()
 	idx, err := New(dir+"/new", NewIndexMapping())
 	if err != nil {
@@ -27,8 +29,8 @@ func TestDeltaLocsDefaultSegmentVersion(t *testing.T) {
 	if err := idx.Index("a", map[string]any{"body": "the quick brown fox jumps over the lazy dog fox"}); err != nil {
 		t.Fatal(err)
 	}
-	if v := segVersion(t, idx); v != zapv17.VersionDeltaLocs {
-		t.Fatalf("new index segment version %d, want %d", v, zapv17.VersionDeltaLocs)
+	if v := segVersion(t, idx); v != zapv17.VersionBlockLocs {
+		t.Fatalf("new index segment version %d, want %d", v, zapv17.VersionBlockLocs)
 	}
 	r, err := idx.Search(NewSearchRequest(NewMatchPhraseQuery("brown fox")))
 	if err != nil || r.Total != 1 {
@@ -36,25 +38,28 @@ func TestDeltaLocsDefaultSegmentVersion(t *testing.T) {
 	}
 	idx.Close()
 
-	old, err := NewUsing(dir+"/old", NewIndexMapping(), scorch.Name, scorch.Name,
-		map[string]interface{}{"forceSegmentType": "zap", "forceSegmentVersion": int(zapv17.Version)})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := old.Index("a", map[string]any{"body": "the quick brown fox"}); err != nil {
-		t.Fatal(err)
-	}
-	old.Close()
-	old, err = Open(dir + "/old")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer old.Close()
-	if v := segVersion(t, old); v != zapv17.Version {
-		t.Fatalf("reopened v17 index segment version %d", v)
-	}
-	r, err = old.Search(NewSearchRequest(NewMatchPhraseQuery("brown fox")))
-	if err != nil || r.Total != 1 {
-		t.Fatalf("phrase search on v17 index: %v %v", err, r)
+	for _, ver := range []uint32{zapv17.Version, zapv17.VersionDeltaLocs} {
+		path := fmt.Sprintf("%s/old%d", dir, ver)
+		old, err := NewUsing(path, NewIndexMapping(), scorch.Name, scorch.Name,
+			map[string]interface{}{"forceSegmentType": "zap", "forceSegmentVersion": int(ver)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := old.Index("a", map[string]any{"body": "the quick brown fox"}); err != nil {
+			t.Fatal(err)
+		}
+		old.Close()
+		old, err = Open(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if v := segVersion(t, old); v != ver {
+			t.Fatalf("reopened version %d index segment version %d", ver, v)
+		}
+		r, err = old.Search(NewSearchRequest(NewMatchPhraseQuery("brown fox")))
+		if err != nil || r.Total != 1 {
+			t.Fatalf("phrase search on version %d index: %v %v", ver, err, r)
+		}
+		old.Close()
 	}
 }
