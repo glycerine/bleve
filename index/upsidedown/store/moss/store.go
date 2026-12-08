@@ -26,7 +26,7 @@ import (
 
 	"github.com/glycerine/bleve/v2/registry"
 	"github.com/glycerine/bleve/v2/util"
-	store "github.com/blevesearch/upsidedown_store_api"
+	store "github.com/glycerine/upsidedown_store_api"
 )
 
 // RegistryCollectionOptions should be treated as read-only after

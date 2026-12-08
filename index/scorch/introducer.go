@@ -20,8 +20,8 @@ import (
 	"sync/atomic"
 
 	"github.com/RoaringBitmap/roaring/v2"
-	index "github.com/blevesearch/bleve_index_api"
-	segment "github.com/blevesearch/scorch_segment_api/v2"
+	index "github.com/glycerine/bleve_index_api"
+	segment "github.com/glycerine/scorch_segment_api/v2"
 )
 
 const introducer = "introducer"

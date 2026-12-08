@@ -3,8 +3,8 @@ package bleve
 import (
 	"testing"
 
-	"github.com/blevesearch/bleve/v2/index/scorch"
-	zapv17 "github.com/blevesearch/zapx/v17"
+	"github.com/glycerine/bleve/v2/index/scorch"
+	zapv17 "github.com/glycerine/zapx/v17"
 )
 
 func segVersion(t *testing.T, idx Index) uint32 {

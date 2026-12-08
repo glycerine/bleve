@@ -15,7 +15,7 @@
 package analysis
 
 import (
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 	"reflect"
 	"testing"
 )

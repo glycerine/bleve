@@ -15,7 +15,7 @@
 package boltdb
 
 import (
-	store "github.com/blevesearch/upsidedown_store_api"
+	store "github.com/glycerine/upsidedown_store_api"
 	bolt "go.etcd.io/bbolt"
 )
 

@@ -21,7 +21,7 @@ import (
 	"bytes"
 	"sync"
 
-	"github.com/blevesearch/gtreap"
+	"github.com/glycerine/gtreap"
 )
 
 type Iterator struct {

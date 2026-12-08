@@ -27,7 +27,7 @@ import (
 	"github.com/glycerine/bleve/v2/search"
 	"github.com/glycerine/bleve/v2/search/searcher"
 	"github.com/glycerine/bleve/v2/util"
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 )
 
 var logger = log.New(io.Discard, "bleve mapping ", log.LstdFlags)

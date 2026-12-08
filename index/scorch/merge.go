@@ -27,7 +27,7 @@ import (
 	"github.com/RoaringBitmap/roaring/v2"
 	"github.com/glycerine/bleve/v2/index/scorch/mergeplan"
 	"github.com/glycerine/bleve/v2/util"
-	segment "github.com/blevesearch/scorch_segment_api/v2"
+	segment "github.com/glycerine/scorch_segment_api/v2"
 )
 
 const merger = "merger"

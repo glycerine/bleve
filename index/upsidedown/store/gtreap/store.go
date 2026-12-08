@@ -25,8 +25,8 @@ import (
 	"sync"
 
 	"github.com/glycerine/bleve/v2/registry"
-	"github.com/blevesearch/gtreap"
-	store "github.com/blevesearch/upsidedown_store_api"
+	"github.com/glycerine/gtreap"
+	store "github.com/glycerine/upsidedown_store_api"
 )
 
 const Name = "gtreap"

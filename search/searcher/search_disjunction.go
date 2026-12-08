@@ -19,7 +19,7 @@ import (
 	"fmt"
 
 	"github.com/glycerine/bleve/v2/search"
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 )
 
 // DisjunctionMaxClauseCount is a compile time setting that applications can

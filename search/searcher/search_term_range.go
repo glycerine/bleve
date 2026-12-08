@@ -18,7 +18,7 @@ import (
 	"context"
 
 	"github.com/glycerine/bleve/v2/search"
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 )
 
 func NewTermRangeSearcher(ctx context.Context, indexReader index.IndexReader,

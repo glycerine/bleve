@@ -58,7 +58,7 @@ import (
 	"github.com/glycerine/bleve/v2/search/highlight/highlighter/ansi"
 	"github.com/glycerine/bleve/v2/search/highlight/highlighter/html"
 	"github.com/glycerine/bleve/v2/search/query"
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 )
 
 func TestSortedFacetedQuery(t *testing.T) {
@@ -613,7 +613,7 @@ func TestMemoryNeededForSearchResult(t *testing.T) {
 	}
 }
 
-// https://github.com/blevesearch/bleve/issues/954
+// https://github.com/glycerine/bleve/issues/954
 func TestNestedBooleanSearchers(t *testing.T) {
 	// create an index with a custom analyzer
 	idxMapping := NewIndexMapping()
@@ -1954,7 +1954,7 @@ func TestGeoDistanceIssue1301(t *testing.T) {
 	// Not setting "Field" for the following query, targets it against the _all
 	// field and this is returning inconsistent results, when there's another
 	// field indexed along with the geopoint which is numeric.
-	// As reported in: https://github.com/blevesearch/bleve/issues/1301
+	// As reported in: https://github.com/glycerine/bleve/issues/1301
 	lat, lon := 22.371154, 114.112603
 	q := NewGeoDistanceQuery(lon, lat, "1km")
 

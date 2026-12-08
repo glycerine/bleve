@@ -27,8 +27,8 @@ import (
 
 	"github.com/glycerine/bleve/v2/registry"
 	"github.com/glycerine/bleve/v2/util"
-	"github.com/blevesearch/go-metrics"
-	store "github.com/blevesearch/upsidedown_store_api"
+	"github.com/glycerine/go-metrics"
+	store "github.com/glycerine/upsidedown_store_api"
 )
 
 const Name = "metrics"

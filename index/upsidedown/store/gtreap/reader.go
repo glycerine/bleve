@@ -18,9 +18,9 @@
 package gtreap
 
 import (
-	"github.com/blevesearch/upsidedown_store_api"
+	"github.com/glycerine/upsidedown_store_api"
 
-	"github.com/blevesearch/gtreap"
+	"github.com/glycerine/gtreap"
 )
 
 type Reader struct {

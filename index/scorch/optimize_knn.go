@@ -23,8 +23,8 @@ import (
 	"sync"
 
 	"github.com/glycerine/bleve/v2/search"
-	index "github.com/blevesearch/bleve_index_api"
-	segment_api "github.com/blevesearch/scorch_segment_api/v2"
+	index "github.com/glycerine/bleve_index_api"
+	segment_api "github.com/glycerine/scorch_segment_api/v2"
 )
 
 type OptimizeVR struct {

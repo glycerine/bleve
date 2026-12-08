@@ -25,7 +25,7 @@ import (
 	"github.com/glycerine/bleve/v2/mapping"
 	"github.com/glycerine/bleve/v2/numeric"
 	"github.com/glycerine/bleve/v2/search"
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 )
 
 func TestIndexAliasSingle(t *testing.T) {
@@ -647,7 +647,7 @@ func TestMultiSearchSomeError(t *testing.T) {
 }
 
 // TestMultiSearchAllError
-// reproduces https://github.com/blevesearch/bleve/issues/126
+// reproduces https://github.com/glycerine/bleve/issues/126
 func TestMultiSearchAllError(t *testing.T) {
 	ei1 := &stubIndex{name: "ei1", err: fmt.Errorf("deliberate error")}
 	ei2 := &stubIndex{name: "ei2", err: fmt.Errorf("deliberate error")}

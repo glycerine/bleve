@@ -20,7 +20,7 @@ import (
 	"strings"
 
 	"github.com/glycerine/bleve/v2/util"
-	"github.com/blevesearch/geo/geojson"
+	"github.com/glycerine/geo/geojson"
 )
 
 // ExtractGeoPoint takes an arbitrary interface{} and tries it's best to

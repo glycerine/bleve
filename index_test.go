@@ -38,7 +38,7 @@ import (
 	"github.com/glycerine/bleve/v2/mapping"
 	"github.com/glycerine/bleve/v2/search"
 	"github.com/glycerine/bleve/v2/search/query"
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 
 	"github.com/glycerine/bleve/v2/index/scorch"
 	"github.com/glycerine/bleve/v2/index/upsidedown"

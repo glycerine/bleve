@@ -20,7 +20,7 @@ import (
 	"github.com/glycerine/bleve/v2/analysis"
 	"github.com/glycerine/bleve/v2/registry"
 
-	"github.com/blevesearch/go-porterstemmer"
+	"github.com/glycerine/go-porterstemmer"
 )
 
 const Name = "stemmer_porter"

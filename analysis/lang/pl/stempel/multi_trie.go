@@ -17,7 +17,7 @@ package stempel
 import (
 	"fmt"
 
-	"github.com/blevesearch/stempel/javadata"
+	"github.com/glycerine/stempel/javadata"
 )
 
 // multiTrie represents a trie of tries.  When using the multiTrie, each trie

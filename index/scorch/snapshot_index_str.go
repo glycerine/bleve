@@ -18,7 +18,7 @@ import (
 	"reflect"
 
 	"github.com/glycerine/bleve/v2/size"
-	segment "github.com/blevesearch/scorch_segment_api/v2"
+	segment "github.com/glycerine/scorch_segment_api/v2"
 )
 
 var reflectStaticSizeIndexSnapshotThesaurusTermReader int

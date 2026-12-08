@@ -18,8 +18,8 @@ import (
 	"os"
 	"testing"
 
-	store "github.com/blevesearch/upsidedown_store_api"
-	"github.com/blevesearch/upsidedown_store_api/test"
+	store "github.com/glycerine/upsidedown_store_api"
+	"github.com/glycerine/upsidedown_store_api/test"
 )
 
 func openWithLower(t *testing.T, mo store.MergeOperator) (string, store.KVStore) {

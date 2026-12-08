@@ -17,7 +17,7 @@ package stempel
 import (
 	"bytes"
 	_ "embed"
-	"github.com/blevesearch/stempel/javadata"
+	"github.com/glycerine/stempel/javadata"
 	"io"
 	"os"
 	"strings"

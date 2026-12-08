@@ -19,7 +19,7 @@ import (
 	"io"
 	"math"
 
-	"github.com/blevesearch/go-metrics"
+	"github.com/glycerine/go-metrics"
 )
 
 // NOTE: This is copy & pasted from cbft as otherwise there

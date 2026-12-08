@@ -27,8 +27,8 @@ import (
 
 	"github.com/glycerine/bleve/v2/document"
 	"github.com/glycerine/bleve/v2/registry"
-	index "github.com/blevesearch/bleve_index_api"
-	store "github.com/blevesearch/upsidedown_store_api"
+	index "github.com/glycerine/bleve_index_api"
+	store "github.com/glycerine/upsidedown_store_api"
 
 	"google.golang.org/protobuf/proto"
 )

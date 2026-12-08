@@ -15,7 +15,7 @@
 package unicode
 
 import (
-	"github.com/blevesearch/segment"
+	"github.com/glycerine/segment"
 
 	"github.com/glycerine/bleve/v2/analysis"
 	"github.com/glycerine/bleve/v2/registry"

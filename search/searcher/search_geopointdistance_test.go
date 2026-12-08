@@ -21,7 +21,7 @@ import (
 
 	"github.com/glycerine/bleve/v2/geo"
 	"github.com/glycerine/bleve/v2/search"
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 )
 
 func TestGeoPointDistanceSearcher(t *testing.T) {

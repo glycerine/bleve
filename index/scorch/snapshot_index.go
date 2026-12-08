@@ -30,10 +30,10 @@ import (
 	geov2 "github.com/glycerine/bleve/v2/geov2"
 	"github.com/glycerine/bleve/v2/size"
 	"github.com/glycerine/bleve/v2/util"
-	index "github.com/blevesearch/bleve_index_api"
-	segment "github.com/blevesearch/scorch_segment_api/v2"
-	"github.com/blevesearch/vellum"
-	lev "github.com/blevesearch/vellum/levenshtein"
+	index "github.com/glycerine/bleve_index_api"
+	segment "github.com/glycerine/scorch_segment_api/v2"
+	"github.com/glycerine/vellum"
+	lev "github.com/glycerine/vellum/levenshtein"
 )
 
 // re usable, threadsafe levenshtein builders

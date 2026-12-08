@@ -20,7 +20,7 @@ import (
 	"github.com/glycerine/bleve/v2/analysis"
 	"github.com/glycerine/bleve/v2/registry"
 
-	"github.com/blevesearch/snowball"
+	"github.com/glycerine/snowball"
 )
 
 const Name = "stemmer_snowball"

@@ -18,8 +18,8 @@ import (
 	"github.com/glycerine/bleve/v2/analysis"
 	"github.com/glycerine/bleve/v2/registry"
 
-	"github.com/blevesearch/snowballstem"
-	"github.com/blevesearch/snowballstem/italian"
+	"github.com/glycerine/snowballstem"
+	"github.com/glycerine/snowballstem/italian"
 )
 
 const SnowballStemmerName = "stemmer_it_snowball"

@@ -19,7 +19,7 @@ import (
 	"reflect"
 
 	"github.com/RoaringBitmap/roaring/v2"
-	segment "github.com/blevesearch/scorch_segment_api/v2"
+	segment "github.com/glycerine/scorch_segment_api/v2"
 )
 
 var reflectStaticSizeUnadornedPostingsIteratorBitmap int

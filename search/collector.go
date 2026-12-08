@@ -18,7 +18,7 @@ import (
 	"context"
 	"time"
 
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 )
 
 type Collector interface {

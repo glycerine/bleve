@@ -19,7 +19,7 @@ import (
 	"strings"
 
 	"github.com/glycerine/bleve/v2/search"
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 )
 
 func NewTermPrefixSearcher(ctx context.Context, indexReader index.IndexReader, prefix string,

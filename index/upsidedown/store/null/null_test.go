@@ -17,7 +17,7 @@ package null
 import (
 	"testing"
 
-	store "github.com/blevesearch/upsidedown_store_api"
+	store "github.com/glycerine/upsidedown_store_api"
 )
 
 func TestStore(t *testing.T) {

@@ -19,7 +19,7 @@ import (
 	"testing"
 
 	"github.com/glycerine/bleve/v2/analysis"
-	"github.com/blevesearch/segment"
+	"github.com/glycerine/segment"
 )
 
 func TestUnicode(t *testing.T) {

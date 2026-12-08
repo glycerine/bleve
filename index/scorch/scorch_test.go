@@ -41,8 +41,8 @@ import (
 	"github.com/glycerine/bleve/v2/document"
 	"github.com/glycerine/bleve/v2/index/scorch/mergeplan"
 	"github.com/glycerine/bleve/v2/mapping"
-	index "github.com/blevesearch/bleve_index_api"
-	segment "github.com/blevesearch/scorch_segment_api/v2"
+	index "github.com/glycerine/bleve_index_api"
+	segment "github.com/glycerine/scorch_segment_api/v2"
 )
 
 func init() {
@@ -2124,7 +2124,7 @@ func TestIndexDocValueReaderWithMultipleFieldOptions(t *testing.T) {
 }
 
 func TestAllFieldWithDifferentTermVectorsEnabled(t *testing.T) {
-	// Based on https://github.com/blevesearch/bleve/issues/895 from xeizmendi
+	// Based on https://github.com/glycerine/bleve/issues/895 from xeizmendi
 	cfg := CreateConfig("TestAllFieldWithDifferentTermVectorsEnabled")
 	err := InitTest(cfg)
 	if err != nil {
@@ -2603,7 +2603,7 @@ func TestOpenBoltTimeout(t *testing.T) {
 }
 
 func TestReadOnlyIndex(t *testing.T) {
-	// https://github.com/blevesearch/bleve/issues/1623
+	// https://github.com/glycerine/bleve/issues/1623
 	cfg := CreateConfig("TestReadOnlyIndex")
 	err := InitTest(cfg)
 	if err != nil {

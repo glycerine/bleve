@@ -24,7 +24,7 @@ import (
 	"github.com/glycerine/bleve/v2/index/upsidedown/store/gtreap"
 	"github.com/glycerine/bleve/v2/registry"
 	"github.com/glycerine/bleve/v2/search/highlight/highlighter/html"
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 )
 
 var bleveExpVar = expvar.NewMap("bleve")

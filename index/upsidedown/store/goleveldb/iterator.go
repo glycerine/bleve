@@ -14,7 +14,7 @@
 
 package goleveldb
 
-import "github.com/blevesearch/goleveldb/leveldb/iterator"
+import "github.com/glycerine/goleveldb/leveldb/iterator"
 
 type Iterator struct {
 	store    *Store

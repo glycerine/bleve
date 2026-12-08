@@ -23,7 +23,7 @@ import (
 	"github.com/glycerine/bleve/v2/document"
 	"github.com/glycerine/bleve/v2/mapping"
 	"github.com/glycerine/bleve/v2/size"
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 )
 
 // A Batch groups together multiple Index and Delete

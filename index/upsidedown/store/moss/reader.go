@@ -17,7 +17,7 @@ package moss
 import (
 	"github.com/couchbase/moss"
 
-	store "github.com/blevesearch/upsidedown_store_api"
+	store "github.com/glycerine/upsidedown_store_api"
 )
 
 type Reader struct {

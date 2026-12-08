@@ -26,7 +26,7 @@ import (
 	"github.com/glycerine/bleve/v2/registry"
 	"github.com/glycerine/bleve/v2/search"
 	"github.com/glycerine/bleve/v2/util"
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 )
 
 var MappingJSONStrict = false
@@ -107,7 +107,7 @@ func (im *IndexMappingImpl) AddCustomTokenFilter(name string, config map[string]
 // returned analyzer is registered in the IndexMapping.
 //
 // bleve comes with predefined analyzers, like
-// github.com/blevesearch/bleve/analysis/analyzer/custom. They are
+// github.com/glycerine/bleve/analysis/analyzer/custom. They are
 // available only if their package is imported by client code. To achieve this,
 // use their metadata to fill configuration entries:
 //

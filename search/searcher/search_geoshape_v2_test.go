@@ -25,8 +25,8 @@ import (
 	"github.com/glycerine/bleve/v2/index/scorch"
 	"github.com/glycerine/bleve/v2/index/upsidedown/store/gtreap"
 	"github.com/glycerine/bleve/v2/search"
-	index "github.com/blevesearch/bleve_index_api"
-	"github.com/blevesearch/geo/geojson"
+	index "github.com/glycerine/bleve_index_api"
+	"github.com/glycerine/geo/geojson"
 )
 
 const geoV2TestField = "geometry"

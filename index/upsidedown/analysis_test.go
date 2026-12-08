@@ -21,7 +21,7 @@ import (
 	"github.com/glycerine/bleve/v2/document"
 	"github.com/glycerine/bleve/v2/index/upsidedown/store/null"
 	"github.com/glycerine/bleve/v2/registry"
-	index "github.com/blevesearch/bleve_index_api"
+	index "github.com/glycerine/bleve_index_api"
 )
 
 func TestAnalysisBug328(t *testing.T) {

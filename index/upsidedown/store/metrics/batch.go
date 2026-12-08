@@ -14,7 +14,7 @@
 
 package metrics
 
-import store "github.com/blevesearch/upsidedown_store_api"
+import store "github.com/glycerine/upsidedown_store_api"
 
 type Batch struct {
 	s *Store
