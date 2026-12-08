@@ -68,3 +68,7 @@ func init() {
 		panic(err)
 	}
 }
+
+// PerTokenFilter marks PossessiveFilter as an analysis.PerTokenFilter: it filters each
+// token on its own.
+func (*PossessiveFilter) PerTokenFilter() {}

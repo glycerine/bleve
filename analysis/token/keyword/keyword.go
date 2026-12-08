@@ -61,3 +61,7 @@ func init() {
 		panic(err)
 	}
 }
+
+// PerTokenFilter marks KeyWordMarkerFilter as an analysis.PerTokenFilter: it filters each
+// token on its own.
+func (*KeyWordMarkerFilter) PerTokenFilter() {}

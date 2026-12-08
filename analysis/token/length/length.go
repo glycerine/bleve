@@ -78,3 +78,7 @@ func init() {
 		panic(err)
 	}
 }
+
+// PerTokenFilter marks LengthFilter as an analysis.PerTokenFilter: it filters each
+// token on its own.
+func (*LengthFilter) PerTokenFilter() {}

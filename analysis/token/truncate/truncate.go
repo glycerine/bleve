@@ -60,3 +60,7 @@ func init() {
 		panic(err)
 	}
 }
+
+// PerTokenFilter marks TruncateTokenFilter as an analysis.PerTokenFilter: it filters each
+// token on its own.
+func (*TruncateTokenFilter) PerTokenFilter() {}

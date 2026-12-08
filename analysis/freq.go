@@ -19,8 +19,42 @@ import (
 )
 
 func TokenFrequency(tokens TokenStream, arrayPositions []uint64, options index.FieldIndexingOptions) index.TokenFrequencies {
-	rv := make(map[string]*index.TokenFreq, len(tokens))
+	b := NewTokenFrequencyBuilder(arrayPositions, options, len(tokens))
+	b.Add(tokens)
+	return b.Frequencies()
+}
 
+// TokenFrequencyBuilder gathers the token frequencies of a field from its
+// tokens, given a part at a time (Add), as TokenFrequency does for all of
+// them at once.
+type TokenFrequencyBuilder struct {
+	rv             index.TokenFrequencies
+	arrayPositions []uint64
+	options        index.FieldIndexingOptions
+	n              int
+}
+
+// maxFreqMapHint bounds the initial size of the term map: a field's
+// distinct terms are usually far fewer than its tokens.
+const maxFreqMapHint = 1024
+
+// NewTokenFrequencyBuilder starts the frequencies of a field of about
+// tokens tokens.
+func NewTokenFrequencyBuilder(arrayPositions []uint64, options index.FieldIndexingOptions, tokens int) *TokenFrequencyBuilder {
+	return &TokenFrequencyBuilder{rv: make(map[string]*index.TokenFreq, min(tokens, maxFreqMapHint)),
+		arrayPositions: arrayPositions, options: options}
+}
+
+// Len is the number of tokens added.
+func (b *TokenFrequencyBuilder) Len() int { return b.n }
+
+// Frequencies returns the frequencies of the tokens added.
+func (b *TokenFrequencyBuilder) Frequencies() index.TokenFrequencies { return b.rv }
+
+// Add counts tokens. It keeps no reference to the Token structs.
+func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
+	b.n += len(tokens)
+	rv, options, arrayPositions := b.rv, b.options, b.arrayPositions
 	if options.IncludeTermVectors() {
 		tls := make([]index.TokenLocation, len(tokens))
 		tlNext := 0
@@ -65,6 +99,4 @@ func TokenFrequency(tokens TokenStream, arrayPositions []uint64, options index.F
 			}
 		}
 	}
-
-	return rv
 }

@@ -75,3 +75,7 @@ func init() {
 		panic(err)
 	}
 }
+
+// PerTokenFilter marks ElisionFilter as an analysis.PerTokenFilter: it filters each
+// token on its own.
+func (*ElisionFilter) PerTokenFilter() {}

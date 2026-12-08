@@ -76,3 +76,7 @@ func reverse(s []byte) []byte {
 
 	return output
 }
+
+// PerTokenFilter marks ReverseFilter as an analysis.PerTokenFilter: it filters each
+// token on its own.
+func (*ReverseFilter) PerTokenFilter() {}

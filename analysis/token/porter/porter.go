@@ -15,7 +15,7 @@
 package porter
 
 import (
-	"bytes"
+	"unicode/utf8"
 
 	"github.com/blevesearch/bleve/v2/analysis"
 	"github.com/blevesearch/bleve/v2/registry"
@@ -33,15 +33,42 @@ func NewPorterStemmer() *PorterStemmer {
 }
 
 func (s *PorterStemmer) Filter(input analysis.TokenStream) analysis.TokenStream {
+	var buf []rune // reused: the stemmer edits it in place
 	for _, token := range input {
 		// if it is not a protected keyword, stem it
 		if !token.KeyWord {
-			termRunes := bytes.Runes(token.Term)
-			stemmedRunes := porterstemmer.StemWithoutLowerCasing(termRunes)
-			token.Term = analysis.BuildTermFromRunes(stemmedRunes)
+			buf = appendRunes(buf[:0], token.Term)
+			stemmedRunes := porterstemmer.StemWithoutLowerCasing(buf)
+			if !sameRunes(token.Term, stemmedRunes) {
+				token.Term = analysis.BuildTermFromRunes(stemmedRunes)
+			}
 		}
 	}
 	return input
+}
+
+// appendRunes appends the runes of b to buf, as bytes.Runes gives them.
+func appendRunes(buf []rune, b []byte) []rune {
+	for len(b) > 0 {
+		r, n := utf8.DecodeRune(b)
+		buf = append(buf, r)
+		b = b[n:]
+	}
+	return buf
+}
+
+// sameRunes reports whether term is exactly the UTF-8 encoding of runes,
+// so that a term the stemmer left unchanged is kept, not rebuilt. Invalid
+// UTF-8 in term is never the same (rebuilding replaces it with U+FFFD).
+func sameRunes(term []byte, runes []rune) bool {
+	for _, r := range runes {
+		got, n := utf8.DecodeRune(term)
+		if n == 0 || got != r || got == utf8.RuneError && n == 1 {
+			return false
+		}
+		term = term[n:]
+	}
+	return len(term) == 0
 }
 
 func PorterStemmerConstructor(config map[string]interface{}, cache *registry.Cache) (analysis.TokenFilter, error) {
@@ -54,3 +81,7 @@ func init() {
 		panic(err)
 	}
 }
+
+// PerTokenFilter marks PorterStemmer as an analysis.PerTokenFilter: it filters each
+// token on its own.
+func (*PorterStemmer) PerTokenFilter() {}

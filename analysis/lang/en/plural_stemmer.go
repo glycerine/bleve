@@ -175,3 +175,7 @@ func isException(word []rune, exceptions []string) bool {
 	}
 	return false
 }
+
+// PerTokenFilter marks EnglishPluralStemmerFilter as an analysis.PerTokenFilter: it filters each
+// token on its own.
+func (*EnglishPluralStemmerFilter) PerTokenFilter() {}

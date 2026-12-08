@@ -55,3 +55,7 @@ func init() {
 		panic(err)
 	}
 }
+
+// PerTokenFilter marks ApostropheFilter as an analysis.PerTokenFilter: it filters each
+// token on its own.
+func (*ApostropheFilter) PerTokenFilter() {}

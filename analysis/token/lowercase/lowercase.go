@@ -106,3 +106,7 @@ func toLowerDeferredCopy(s []byte) []byte {
 	}
 	return s[:j]
 }
+
+// PerTokenFilter marks LowerCaseFilter as an analysis.PerTokenFilter: it filters each
+// token on its own.
+func (*LowerCaseFilter) PerTokenFilter() {}

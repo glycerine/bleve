@@ -132,3 +132,6 @@ func convertType(segmentWordType int) analysis.TokenType {
 	}
 	return analysis.AlphaNumeric
 }
+
+// WhitespaceSplittable marks UnicodeTokenizer as an analysis.WhitespaceSplittableTokenizer.
+func (*UnicodeTokenizer) WhitespaceSplittable() {}

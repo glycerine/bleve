@@ -93,6 +93,15 @@ func (t *TextField) Analyze() {
 			copy(bytesCopied, bytesToAnalyze)
 			bytesToAnalyze = bytesCopied
 		}
+		if da, ok := analysis.Chunkable(t.analyzer); ok && len(bytesToAnalyze) > AnalyzeChunkBytes {
+			// a large field, analyzed a chunk at a time: the same
+			// result, without every token in memory at once
+			fb := analysis.NewTokenFrequencyBuilder(t.arrayPositions, t.options, len(bytesToAnalyze)/8)
+			analysis.AnalyzeInChunks(da, bytesToAnalyze, AnalyzeChunkBytes, fb.Add)
+			t.length = fb.Len()
+			t.frequencies = fb.Frequencies()
+			return
+		}
 		tokens = t.analyzer.Analyze(bytesToAnalyze)
 	} else {
 		tokens = analysis.TokenStream{
