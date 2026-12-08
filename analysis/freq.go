@@ -49,6 +49,29 @@ type TokenFrequencyBuilder struct {
 
 	// inputLen: the bytes of the field, if known (SetInputLen)
 	inputLen int
+
+	// arena: where grown packed locations are carved from
+	arena packArena
+}
+
+// packArena hands out byte slices of an exact capacity from shared
+// pages, so that a term's packed locations, grown to their projected
+// size, take that size rather than the next malloc size class (a 4,125
+// byte slice takes 4,864 bytes of heap).
+type packArena struct{ page []byte }
+
+const packArenaPage = 1 << 20
+
+func (a *packArena) carve(n int) []byte {
+	if n > packArenaPage/8 {
+		return make([]byte, 0, n)
+	}
+	if cap(a.page)-len(a.page) < n {
+		a.page = make([]byte, 0, packArenaPage)
+	}
+	l := len(a.page)
+	a.page = a.page[:l+n]
+	return a.page[l:l:l+n]
 }
 
 // SetInputLen tells the builder the field's length in bytes, so that
@@ -78,11 +101,17 @@ type PackedLocs struct {
 // will take at its rate so far if that holds over all inputLen bytes of
 // the field (but at most 4 times as much), once a chunk's worth has been
 // seen, rather than double again and again.
-func (p *PackedLocs) add(pos, start, end, inputLen int) {
+func (p *PackedLocs) add(pos, start, end, inputLen int, arena *packArena) {
 	if cap(p.Bytes)-len(p.Bytes) < 3*binary.MaxVarintLen32 && inputLen > 0 && end > projectAfter {
-		want := int(int64(len(p.Bytes)) * int64(inputLen) / int64(end) * 9 / 8)
-		want = min(want, 4*cap(p.Bytes))
-		if want > 2*cap(p.Bytes) {
+		want := int(int64(len(p.Bytes)) * int64(inputLen) / int64(end) * 17 / 16)
+		switch {
+		case want > 4*cap(p.Bytes):
+			// still far off: grow on the heap, where it can be freed
+			p.Bytes = slices.Grow(p.Bytes, 4*cap(p.Bytes)-len(p.Bytes))
+		case want > cap(p.Bytes) && arena != nil:
+			// the projected size: carved exactly
+			p.Bytes = append(arena.carve(want), p.Bytes...)
+		case want > cap(p.Bytes):
 			p.Bytes = slices.Grow(p.Bytes, want-len(p.Bytes))
 		}
 	}
@@ -175,7 +204,7 @@ func (b *TokenFrequencyBuilder) Add(tokens TokenStream) {
 				b.packed[k] = pt
 				rv[k] = &pt.tf
 			}
-			pt.locs.add(token.Position, token.Start, token.End, b.inputLen)
+			pt.locs.add(token.Position, token.Start, token.End, b.inputLen, &b.arena)
 			if !options.SkipFreqNorm() {
 				pt.tf.SetFrequency(pt.tf.Frequency() + 1)
 			}
