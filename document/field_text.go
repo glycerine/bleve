@@ -214,3 +214,8 @@ func NewTextFieldCustom(name string, arrayPositions []uint64, value []byte, opti
 		numPlainTextBytes: uint64(len(value)),
 	}
 }
+
+// NewTextFieldFromString is NewTextFieldCustom for a string value.
+func NewTextFieldFromString(name string, arrayPositions []uint64, value string, options index.FieldIndexingOptions, analyzer analysis.Analyzer) *TextField {
+	return NewTextFieldCustom(name, arrayPositions, []byte(value), options, analyzer)
+}
