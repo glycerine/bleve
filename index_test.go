@@ -614,7 +614,7 @@ func TestBytesRead(t *testing.T) {
 	stats, _ := idx.StatsMap()["index"].(map[string]interface{})
 	prevBytesRead, _ := stats["num_bytes_read_at_query_time"].(uint64)
 
-	expectedBytesRead := uint64(24882) // 24400 + the field lengths section in each field's section table, less the norms postings no longer repeat, and smaller postings records and document lists
+	expectedBytesRead := uint64(22033) // 24400 + the field lengths section in each field's section table, less the norms postings no longer repeat, smaller postings records and document lists, and dictionaries sharing suffixes
 	if supportForVectorSearch {
 		expectedBytesRead = 24810
 	}
@@ -637,8 +637,8 @@ func TestBytesRead(t *testing.T) {
 	}
 	stats, _ = idx.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ := stats["num_bytes_read_at_query_time"].(uint64)
-	if bytesRead-prevBytesRead != 22 && res.Cost == bytesRead-prevBytesRead {
-		t.Fatalf("expected bytes read for query string 22, got %v",
+	if bytesRead-prevBytesRead != 21 && res.Cost == bytesRead-prevBytesRead {
+		t.Fatalf("expected bytes read for query string 21, got %v",
 			bytesRead-prevBytesRead)
 	}
 	prevBytesRead = bytesRead
@@ -653,8 +653,8 @@ func TestBytesRead(t *testing.T) {
 	}
 	stats, _ = idx.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ = stats["num_bytes_read_at_query_time"].(uint64)
-	if bytesRead-prevBytesRead != 8861 && res.Cost == bytesRead-prevBytesRead {
-		t.Fatalf("expected bytes read for fuzzy query is 8861, got %v",
+	if bytesRead-prevBytesRead != 7947 && res.Cost == bytesRead-prevBytesRead {
+		t.Fatalf("expected bytes read for fuzzy query is 7947, got %v",
 			bytesRead-prevBytesRead)
 	}
 	prevBytesRead = bytesRead
@@ -688,8 +688,8 @@ func TestBytesRead(t *testing.T) {
 
 	stats, _ = idx.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ = stats["num_bytes_read_at_query_time"].(uint64)
-	if bytesRead-prevBytesRead != 1635 && res.Cost == bytesRead-prevBytesRead {
-		t.Fatalf("expected bytes read for numeric range query is 1635, got %v",
+	if bytesRead-prevBytesRead != 856 && res.Cost == bytesRead-prevBytesRead {
+		t.Fatalf("expected bytes read for numeric range query is 856, got %v",
 			bytesRead-prevBytesRead)
 	}
 	prevBytesRead = bytesRead
@@ -703,8 +703,8 @@ func TestBytesRead(t *testing.T) {
 
 	stats, _ = idx.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ = stats["num_bytes_read_at_query_time"].(uint64)
-	if bytesRead-prevBytesRead != 75 && res.Cost == bytesRead-prevBytesRead {
-		t.Fatalf("expected bytes read for query with highlighter is 75, got %v",
+	if bytesRead-prevBytesRead != 74 && res.Cost == bytesRead-prevBytesRead {
+		t.Fatalf("expected bytes read for query with highlighter is 74, got %v",
 			bytesRead-prevBytesRead)
 	}
 	prevBytesRead = bytesRead
@@ -720,8 +720,8 @@ func TestBytesRead(t *testing.T) {
 	// since it's created afresh and not reused
 	stats, _ = idx.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ = stats["num_bytes_read_at_query_time"].(uint64)
-	if bytesRead-prevBytesRead != 39 && res.Cost == bytesRead-prevBytesRead {
-		t.Fatalf("expected bytes read for disjunction query is 39, got %v",
+	if bytesRead-prevBytesRead != 37 && res.Cost == bytesRead-prevBytesRead {
+		t.Fatalf("expected bytes read for disjunction query is 37, got %v",
 			bytesRead-prevBytesRead)
 	}
 }
@@ -776,7 +776,7 @@ func TestBytesReadStored(t *testing.T) {
 	stats, _ := idx.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ := stats["num_bytes_read_at_query_time"].(uint64)
 
-	expectedBytesRead := uint64(13276) // 12374 + the field lengths section in each field's section table, less the norms postings no longer repeat, and smaller postings records and document lists
+	expectedBytesRead := uint64(12273) // 12374 + the field lengths section in each field's section table, less the norms postings no longer repeat, smaller postings records and document lists, and dictionaries sharing suffixes
 	if supportForVectorSearch {
 		expectedBytesRead = 12784
 	}
@@ -793,8 +793,8 @@ func TestBytesReadStored(t *testing.T) {
 	}
 	stats, _ = idx.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ = stats["num_bytes_read_at_query_time"].(uint64)
-	if bytesRead-prevBytesRead != 14 && bytesRead-prevBytesRead == res.Cost {
-		t.Fatalf("expected the bytes read stat to be around 14, got %v", bytesRead-prevBytesRead)
+	if bytesRead-prevBytesRead != 13 && bytesRead-prevBytesRead == res.Cost {
+		t.Fatalf("expected the bytes read stat to be around 13, got %v", bytesRead-prevBytesRead)
 	}
 	prevBytesRead = bytesRead
 
@@ -808,8 +808,8 @@ func TestBytesReadStored(t *testing.T) {
 	stats, _ = idx.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ = stats["num_bytes_read_at_query_time"].(uint64)
 
-	if bytesRead-prevBytesRead != 26477 && bytesRead-prevBytesRead == res.Cost {
-		t.Fatalf("expected the bytes read stat to be around 26477, got %v",
+	if bytesRead-prevBytesRead != 26476 && bytesRead-prevBytesRead == res.Cost {
+		t.Fatalf("expected the bytes read stat to be around 26476, got %v",
 			bytesRead-prevBytesRead)
 	}
 	idx.Close()
@@ -853,7 +853,7 @@ func TestBytesReadStored(t *testing.T) {
 	stats, _ = idx1.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ = stats["num_bytes_read_at_query_time"].(uint64)
 
-	expectedBytesRead = uint64(4821) // 3622 + the field lengths section in each field's section table, less the norms postings no longer repeat, and smaller postings records and document lists
+	expectedBytesRead = uint64(4820) // 3622 + the field lengths section in each field's section table, less the norms postings no longer repeat, smaller postings records and document lists, and dictionaries sharing suffixes
 	if supportForVectorSearch {
 		expectedBytesRead = 4032
 	}
@@ -869,8 +869,8 @@ func TestBytesReadStored(t *testing.T) {
 	}
 	stats, _ = idx1.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ = stats["num_bytes_read_at_query_time"].(uint64)
-	if bytesRead-prevBytesRead != 16 && bytesRead-prevBytesRead == res.Cost {
-		t.Fatalf("expected the bytes read stat to be around 16, got %v", bytesRead-prevBytesRead)
+	if bytesRead-prevBytesRead != 15 && bytesRead-prevBytesRead == res.Cost {
+		t.Fatalf("expected the bytes read stat to be around 15, got %v", bytesRead-prevBytesRead)
 	}
 	prevBytesRead = bytesRead
 
@@ -882,8 +882,8 @@ func TestBytesReadStored(t *testing.T) {
 
 	stats, _ = idx1.StatsMap()["index"].(map[string]interface{})
 	bytesRead, _ = stats["num_bytes_read_at_query_time"].(uint64)
-	if bytesRead-prevBytesRead != 46 && bytesRead-prevBytesRead == res.Cost {
-		t.Fatalf("expected the bytes read stat to be around 46, got %v", bytesRead-prevBytesRead)
+	if bytesRead-prevBytesRead != 45 && bytesRead-prevBytesRead == res.Cost {
+		t.Fatalf("expected the bytes read stat to be around 45, got %v", bytesRead-prevBytesRead)
 	}
 }
 
