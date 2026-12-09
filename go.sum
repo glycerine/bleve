@@ -65,6 +65,8 @@ github.com/glycerine/zapx/v17 v17.2.6-jea-08 h1:zorxDe/wok7zor2uhjZM5RvjjVlz+GKn
 github.com/glycerine/zapx/v17 v17.2.6-jea-08/go.mod h1:2stRWKuVblufN0wyBVz8nqecxKEHXicRpg4oAkWvR5w=
 github.com/glycerine/zapx/v17 v17.2.6-jea-09 h1:hENENVLjVvWDnbS3svH15U5UN9kr2Q4ufaLz//V/f7s=
 github.com/glycerine/zapx/v17 v17.2.6-jea-09/go.mod h1:2stRWKuVblufN0wyBVz8nqecxKEHXicRpg4oAkWvR5w=
+github.com/glycerine/zapx/v17 v17.2.6-jea-10 h1:HrAjUPXu7WjgPucTcHnyIIaXqJLgU2weSyv6IaYprjU=
+github.com/glycerine/zapx/v17 v17.2.6-jea-10/go.mod h1:2stRWKuVblufN0wyBVz8nqecxKEHXicRpg4oAkWvR5w=
 github.com/golang/protobuf v1.2.0/go.mod h1:6lQm79b+lXiMfvg/cZm0SGofjICqVBUtrP5yJMmIC1U=
 github.com/golang/snappy v0.0.0-20180518054509-2e65f85255db/go.mod h1:/XxbfmMg8lxefKM7IXC3fBNl/7bRcc72aCRzEWrmP2Q=
 github.com/golang/snappy v1.0.0 h1:Oy607GVXHs7RtbggtPBnr2RmDArIsAefDwvrdWvRhGs=
